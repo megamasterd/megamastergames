@@ -25,6 +25,8 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 
 - 2 Dec 2026: Rory picked layout A, two halves ("1 two halves"), from the mock page https://claude.ai/artifact/XJXmRzjREPRBBnVbQUXD34. Search engines may list the front page and the two lines stay as drawn (the recommended answers; he may still change them).
 - Built in `docs/`. `node tools/check-site.mjs <folder>` passes in Chrome and Edge at 16 sizes, from a small phone to 3440 wide (both Play buttons on the first screen, no sideways scroll, art never stretched or past its size, fonts loaded, no request to any other site, no console errors), plus Tab, Enter, focus rings and hover. Firefox and WebKit (Safari's engine) are not on this PC; real Safari is checked on Rory's iPhone and iPad.
+- Rory made the public repo `megamasterd/megamastergames` on 2 Dec 2026; `main` is pushed to it as `origin`. This repo's own git config signs commits with GitHub's no-reply address for megamasterd (283642643+megamasterd@users.noreply.github.com), so no personal email goes public; the four commits made before the first push were rewritten to it. Keep it that way.
+- Next, Rory's steps: Pages on (main, /docs, custom domain megamastergames.co.uk); then in ONE sitting in Cloudflare: apex A record edited to 185.199.108.153 and three more A records (.109/.110/.111.153), www as a CNAME to megamasterd.github.io, all DNS only, then the Redirect Rule deleted; then Enforce HTTPS once GitHub's certificate is ready. Check both addresses after each.
 - `node tools/make-images.mjs` remakes `docs/share.png` and `docs/apple-touch-icon.png` after a change to the look.
 
 ## Working with Rory
