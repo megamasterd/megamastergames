@@ -30,12 +30,14 @@ const L = [
   ['b', 'B. The slanted cut', false, 'The same two halves, cut on a slant with the MegaMaster Games tag on the cut. Livelier and more comic-book. On a phone the art is bigger, so Chip Heist’s Play button falls just below the first screen.'],
   ['c', 'C. Label first, then cards', false, 'MegaMaster Games up top, then a card for each game. Calmer, and the easiest to add a third game to later. On a phone you scroll to reach the second card.'],
 ];
+const SIZES = `<div class="sizes" role="group" aria-label="Screen size">${[['1180x740', 'iPad'], ['1366x600', 'Laptop 1366'], ['1536x696', 'Laptop 1536'], ['1920x912', 'PC 1920'], ['2560x1272', 'Big 2560']]
+  .map(([s, t]) => `<button type="button" data-s="${s}" aria-pressed="${s === '1366x600'}">${t}</button>`).join('')}</div>`;
 const frame = (kind, inner) => kind === 'phone'
   ? `<div class="frame phone"><div class="addr">megamastergames.co.uk</div><div class="vp">${inner}</div></div>`
   : `<div class="frame pc"><div class="addr"><span class="dots"><i></i><i></i><i></i></span><b>megamastergames.co.uk</b></div><div class="vp">${inner}</div></div>`;
 const layouts = L.map(([k, name, pick, why]) => `<section class="layout" aria-labelledby="h${k}">
   <div class="lhead"><h2 id="h${k}">${name}${pick ? ' <span class="tag">My pick</span>' : ''}</h2><p>${why}</p></div>
-  <div class="devs"><figure>${frame('phone', site[k](''))}<figcaption>Phone</figcaption></figure><figure>${frame('pc', site[k](' wide'))}<figcaption>iPad or computer</figcaption></figure></div>
+  <div class="devs"><figure>${frame('phone', site[k](''))}<figcaption>Phone</figcaption></figure><figure>${SIZES}${frame('pc', site[k](' wide'))}<figcaption>Laptop, 1366 × 768 screen: 1366 × 600 inside the browser (tabs, bookmarks bar, taskbar)</figcaption></figure></div>
 </section>`).join('\n');
 
 const html = rd('mocks/front-page.src.html').toString().replace('/*FONTS*/', fonts).replace('<!--LAYOUTS-->', layouts);

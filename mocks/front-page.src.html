@@ -63,7 +63,7 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* ================= the front page itself (what ships), drawn at real size ================= */
 .site { --vh: 6.64px; width: 390px; color: #fff; font-family: var(--f-sc); -webkit-font-smoothing: antialiased; text-align: left; background: #0e1116; line-height: 1.4; }
-.site.wide { --vh: 7.8px; width: 1180px; }
+.site.wide { --vh: 6px; width: 1366px; }
 .site * { box-sizing: border-box; margin: 0; }
 .site a { text-decoration: none; }
 .halves { position: relative; }
@@ -108,10 +108,7 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .a .hero { width: 150px; margin-left: -10px; }
 .a.wide .bar { height: 48px; font-size: 14px; }
 .a.wide .halves { display: grid; grid-template-columns: 1fr 1fr; }
-.a.wide .half { min-height: calc(var(--vh) * 100 - 48px); flex-direction: column; justify-content: center; text-align: center; gap: 22px; padding: 40px; }
-.a.wide .txt { align-items: center; flex: none; max-width: 440px; gap: 12px; }
-.a.wide .gull { width: calc(var(--vh) * 30); }
-.a.wide .hero { width: calc(var(--vh) * 42); margin: 0; }
+.a.wide .half { min-height: calc(var(--vh) * 100 - 48px); }
 
 /* ---- B: the same halves, cut on a slant, the label on the cut ---- */
 .b .halves { background: #0b0710; }
@@ -125,13 +122,24 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .b .sc { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 50px), 0 100%); padding-bottom: 70px; }
 .b .ch { position: relative; z-index: 1; margin-top: -44px; clip-path: polygon(0 50px, 100% 0, 100% 100%, 0 100%); padding-top: 72px; }
 .seam { position: absolute; left: 50%; bottom: 25px; transform: translate(-50%, 50%) rotate(-7deg); z-index: 3; background: #0e1116; color: #fff; border: 3px solid #ffd24a; border-radius: 99px; padding: 7px 16px; font: 800 11px/1 var(--f-sc); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+
+/* ---- the wide screens (iPad on its side, laptops, PCs): sizes follow the screen's height, with a floor and a cap,
+   so both Play buttons stay on the first screen of a 1366 x 768 laptop and nothing grows past its drawn size on a big one */
+.wide .half { flex-direction: column; justify-content: center; text-align: center; gap: clamp(14px, calc(var(--vh) * 3), 36px); padding: clamp(24px, calc(var(--vh) * 4), 64px); }
+.wide .txt { align-items: center; flex: none; max-width: clamp(440px, calc(var(--vh) * 60), 680px); gap: clamp(10px, calc(var(--vh) * 1.6), 18px); }
+.wide .art { max-width: 100%; }
+.wide .gull { width: clamp(150px, calc(var(--vh) * 28), 340px); }
+.wide .hero { width: clamp(190px, calc(var(--vh) * 37), 460px); margin: 0; }
+.wide .name { font-size: clamp(52px, calc(var(--vh) * 8.5), 104px); }
+.wide .kick { font-size: clamp(13px, calc(var(--vh) * 1.9), 18px); }
+.wide .line { font-size: clamp(17px, calc(var(--vh) * 2.6), 26px); }
+.wide .logo { width: clamp(260px, calc(var(--vh) * 44), 520px); max-width: 100%; background-position: center; }
+.wide .play { font-size: clamp(20px, calc(var(--vh) * 3), 28px); padding: clamp(13px, calc(var(--vh) * 2), 22px) clamp(36px, calc(var(--vh) * 5), 64px); min-width: clamp(260px, calc(var(--vh) * 40), 420px); }
 .b.wide .halves { display: grid; grid-template-columns: 1fr 1fr; }
 .b.wide .scw { margin-right: -50px; }
-.b.wide .sc { min-height: calc(var(--vh) * 100); clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%); padding: 40px 130px 40px 40px; gap: 22px; }
-.b.wide .ch { margin: 0 0 0 -50px; clip-path: polygon(106px 0, 100% 0, 100% 100%, 6px 100%); padding: 40px 40px 40px 130px; gap: 22px; }
+.b.wide .sc { min-height: calc(var(--vh) * 100); clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%); padding-right: 130px; }
+.b.wide .ch { margin: 0 0 0 -50px; clip-path: polygon(106px 0, 100% 0, 100% 100%, 6px 100%); padding-left: 130px; }
 .b.wide .seam { right: 50px; left: auto; bottom: auto; top: 50%; transform: translate(50%, -50%) rotate(-8deg); font-size: 14px; padding: 10px 20px; }
-.b.wide .gull { width: calc(var(--vh) * 30); }
-.b.wide .hero { width: calc(var(--vh) * 42); }
 
 /* ---- C: the label first, then a card for each game ---- */
 .c .head { padding: 28px 20px 22px; text-align: center; display: grid; gap: 8px; }
@@ -144,29 +152,40 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .c .play { align-self: stretch; }
 .c .gull { width: 116px; }
 .c .hero { width: 170px; }
-.c.wide .head { padding: 54px 20px 40px; }
-.c.wide .head h1 { font-size: 52px; }
-.c.wide .head p { font-size: 19px; }
-.c.wide .halves { grid-template-columns: 1fr 1fr; max-width: 1060px; margin: 0 auto; gap: 24px; padding: 0 32px 36px; }
-.c.wide .half { padding: 36px 40px 40px; }
-.c.wide .gull { width: 200px; }
-.c.wide .hero { width: 290px; }
-.c.wide .play { align-self: center; min-width: 280px; }
+.c.wide .head { padding: clamp(24px, calc(var(--vh) * 4.5), 64px) 20px clamp(18px, calc(var(--vh) * 3), 40px); }
+.c.wide .head h1 { font-size: clamp(36px, calc(var(--vh) * 6), 72px); }
+.c.wide .head p { font-size: clamp(16px, calc(var(--vh) * 2.4), 24px); }
+.c.wide .halves { grid-template-columns: 1fr 1fr; max-width: clamp(1060px, calc(var(--vh) * 150), 1700px); margin: 0 auto; gap: 24px; padding: 0 32px 36px; }
+.c.wide .half { flex-direction: row; text-align: left; padding: clamp(24px, calc(var(--vh) * 4), 48px); gap: 20px; }
+.c.wide .txt { align-items: flex-start; flex: 1; width: auto; max-width: none; }
+.c.wide .logo { background-position: left center; }
+.c.wide .play { align-self: stretch; min-width: 0; }
+.c.wide .gull { width: clamp(130px, calc(var(--vh) * 24), 300px); }
+.c.wide .hero { width: clamp(160px, calc(var(--vh) * 30), 380px); }
+.c.wide .name { font-size: clamp(44px, calc(var(--vh) * 7), 88px); }
 
-/* bigger type on the wide halves (A and B) */
-.wide .name { font-size: 64px; }
-.wide .kick { font-size: 14px; }
-.wide .line { font-size: 19px !important; }
-.wide .logo { max-width: 340px; }
-.wide .play { font-size: 22px !important; padding: 16px 44px !important; }
-.c.wide .name { font-size: 56px; }
+/* hover, press and keyboard focus on the Play buttons, each in its own game's manner */
+.play { transition: transform .08s, box-shadow .08s, filter .12s; }
+.sc .play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 6px 0 #9a651c; }
+.sc .play:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a651c; }
+.ch .play:hover { transform: translate(-2px, -2px); box-shadow: 6px 8px 0 #0b0710; }
+.ch .play:active { transform: translate(3px, 4px); box-shadow: 1px 2px 0 #0b0710; }
+.sc .play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.ch .play:focus-visible { outline: 4px solid #ffd23f; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .play { transition: none; } .sc .play:hover, .ch .play:hover { transform: none; } }
+
+/* the mock's size picker */
+.sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sizes button { font: 600 13px/1 var(--ui); padding: 8px 12px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.sizes button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.sizes button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 
 <main class="page">
   <header class="intro">
     <p class="eyebrow">megamastergames.co.uk</p>
     <h1>The front page: one half for each game</h1>
-    <p>Three layouts, my pick first. Each mock is the real page at real size, shrunk into a phone and an iPad or computer screen. The Play buttons open the real games. The red dashed line is where the first screen ends.</p>
+    <p>Three layouts, my pick first. Each mock is the real page at real size, shrunk into a phone and a laptop. Tap the sizes above a laptop to see an iPad, or screens up to 2560 wide. The Play buttons open the real games. The red dashed line is where the first screen ends: in every layout and size, both Play buttons sit above it.</p>
   </header>
 
   <!--LAYOUTS-->
@@ -176,7 +195,7 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     <div class="q">
       <h3>1. Which layout?</h3>
       <ul>
-        <li class="rec"><span class="k">A</span><p><b>Two halves.</b> Recommended: both Play buttons on the first screen of a phone.</p></li>
+        <li class="rec"><span class="k">A</span><p><b>Two halves.</b> Recommended: both Play buttons on the first screen of a phone, a laptop and a big screen alike.</p></li>
         <li><span class="k">B</span><p><b>The slanted cut.</b></p></li>
         <li><span class="k">C</span><p><b>Label first, then cards.</b></p></li>
       </ul>
@@ -201,6 +220,7 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   <section class="note" aria-labelledby="nh">
     <h2 id="nh">What happens after you pick</h2>
     <p>I build it as plain files: no tracking, no cookies, nothing loaded from anywhere else (Chip Heist's fonts ship with it), and no child named anywhere. The footer says what each game keeps and links Scurries' privacy page.</p>
+    <p>Then I check it on phones and on laptop and PC screens (1366, 1536, 1920 and 2560 wide) in Chrome, Edge, Firefox and Safari's engine: both Play buttons above the fold, hover and keyboard focus on each, Tab and Enter reach each Play, the art never stretched, and sharp on high-resolution screens. You check real Safari on your iPhone and iPad.</p>
     <p>It goes on <b>GitHub Pages</b>, the same as Chip Heist. You'll get one short step list. The domain swaps over from the Scurries redirect in one sitting, so it's never blank.</p>
     <p><b>To save a step,</b> you can make the empty repo now:</p>
     <ol>
@@ -213,6 +233,16 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 <script>
 (function () {
+  var SIZES = { '1180x740': 'iPad on its side: 1180 × 740 inside Safari', '1366x600': 'Laptop, 1366 × 768 screen: 1366 × 600 inside the browser (tabs, bookmarks bar, taskbar)', '1536x696': 'Laptop, 1536 × 864 screen: 1536 × 696 inside the browser', '1920x912': 'PC, 1920 × 1080 screen: 1920 × 912 inside the browser', '2560x1272': 'Big screen, 2560 × 1440: 2560 × 1272 inside the browser' };
+  document.querySelectorAll('.sizes').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var fig = g.closest('figure'), site = fig.querySelector('.site'), wh = b.dataset.s.split('x');
+      site.style.width = wh[0] + 'px'; site.style.setProperty('--vh', (wh[1] / 100) + 'px');
+      fig.querySelector('figcaption').textContent = SIZES[b.dataset.s]; fit();
+    });
+  });
   function fit() {
     document.querySelectorAll('.vp').forEach(function (vp) {
       var site = vp.firstElementChild, k = vp.clientWidth / site.offsetWidth;
