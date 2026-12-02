@@ -21,7 +21,7 @@ const BROWSERS = [['Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.
 // [name, width, height, scale, touch]. Laptop and PC sizes come twice: inside a browser with tabs, a bookmarks bar and the
 // taskbar (the worst case), and full screen. Scales: 1.25 is a 1920 x 1080 laptop at Windows' 125%, 2 is a high-DPI screen.
 const SIZES = [
-  ['phone-small', 375, 548, 2, true], ['phone', 390, 664, 3, true], ['phone-android', 412, 780, 2.625, true], ['phone-side', 844, 340, 3, true],
+  ['phone-320', 320, 480, 2, true], ['phone-360', 360, 640, 3, true], ['phone-small', 375, 548, 2, true], ['phone', 390, 664, 3, true], ['phone-android', 412, 780, 2.625, true], ['phone-side', 844, 340, 3, true],
   ['ipad-tall', 820, 1100, 2, true], ['ipad-side', 1180, 740, 2, true],
   ['1366-browser', 1366, 600, 1], ['1366-full', 1366, 768, 1], ['1536-browser', 1536, 696, 1.25], ['1536-full', 1536, 864, 1.25],
   ['1920-browser', 1920, 912, 1], ['1920-full', 1920, 1080, 1], ['2560-browser', 2560, 1272, 2], ['2560-full', 2560, 1440, 1],
@@ -53,14 +53,16 @@ for (const [bname, exe] of BROWSERS) {
     const { ctx, page, outside, errs } = await open(browser, w, h, scale, touch);
     const r = await page.evaluate(() => {
       const plays = [...document.querySelectorAll('.play')].map((p) => p.getBoundingClientRect());
+      const lines = [...document.querySelectorAll('.play')].map((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
       const imgs = [...document.querySelectorAll('img.art')].map((i) => ({ cls: i.classList[1], w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height, nw: +i.getAttribute('width'), nh: +i.getAttribute('height'), ok: i.complete && i.naturalWidth > 0 }));
       const logo = document.querySelector('.logo svg').getBoundingClientRect();
-      return { iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, plays: plays.map((p) => ({ top: p.top, bottom: p.bottom, h: p.height, left: p.left, right: p.right })), imgs,
+      return { lines, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, plays: plays.map((p) => ({ top: p.top, bottom: p.bottom, h: p.height, left: p.left, right: p.right })), imgs,
         logo: { w: logo.width, h: logo.height }, fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '') + ' ' + f.weight) };
     });
     const tag = `${bname} ${name} ${w}x${h}@${scale}`;
     check(`${tag}: both Play buttons on the first screen`, r.plays.every((p) => p.bottom + 6 <= r.ih && p.top >= 0), JSON.stringify(r.plays.map((p) => Math.round(p.bottom))) + ' fold ' + r.ih);
     check(`${tag}: nothing off the side`, r.sw <= r.iw, `scrollWidth ${r.sw} > ${r.iw}`);
+    check(`${tag}: each Play's words on one line`, r.lines.every((n) => n === 1), JSON.stringify(r.lines));
     check(`${tag}: Play buttons big enough to tap`, r.plays.every((p) => p.h >= 44), JSON.stringify(r.plays.map((p) => p.h)));
     check(`${tag}: art drawn, never stretched, never past its size`, r.imgs.every((i) => i.ok && Math.abs(i.w / i.h - i.nw / i.nh) < 0.01 && i.w <= CAPS[i.cls] + 0.5), JSON.stringify(r.imgs));
     check(`${tag}: logo kept its shape`, Math.abs(r.logo.w / r.logo.h - 350 / 122) < 0.02 || Math.abs(r.logo.w / r.logo.h - LOGO_RATIO()) < 0.02, JSON.stringify(r.logo));

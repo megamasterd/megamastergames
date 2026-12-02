@@ -58,7 +58,7 @@ img, svg { display: block; }
 /* the two halves: stacked on a phone, each half's art beside its words */
 .half { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 20px; min-height: calc((var(--vh) * 100 - 40px) / 2); }
 .txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
-.line { text-wrap: balance; }
+.line, .kick { text-wrap: balance; }
 .art { position: relative; z-index: 1; flex: none; height: auto; max-width: 100%; }
 .gull { width: 126px; }
 .hero { width: 150px; margin-left: -10px; }
@@ -90,7 +90,7 @@ img, svg { display: block; }
   background: radial-gradient(circle at calc(100% - 3.5px) 50%, #fff 3px, transparent 3.6px), linear-gradient(90deg, #fff 0 calc(100% - 13px), transparent 0); opacity: .9; }
 
 /* hover (with a mouse), press and keyboard focus, each in its own game's manner */
-.play { position: relative; overflow: hidden; isolation: isolate; transition: transform .08s, box-shadow .08s, filter .12s; }
+.play { position: relative; overflow: hidden; isolation: isolate; white-space: nowrap; transition: transform .08s, box-shadow .08s, filter .12s; }
 /* a streak of light sweeps across each Play every few seconds (not together), behind the words */
 .play::after { content: ""; position: absolute; z-index: -1; top: -30%; bottom: -30%; left: 0; width: 28%; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); transform: translateX(-150%) skewX(-20deg); animation: sheen 5s ease-in-out 1s infinite; }
@@ -112,6 +112,24 @@ img, svg { display: block; }
 .foot .fl { font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--label-ink); font-size: 12px; }
 .foot a { color: var(--sc-gold); text-decoration: underline; text-underline-offset: 2px; }
 
+/* narrow phones (360 wide and less): smaller art and labels, so each Play's words stay on one line */
+@media (max-width: 380px) {
+  .half { padding: 18px 16px; gap: 12px; }
+  .gull { width: 108px; }
+  .hero { width: 128px; }
+  .name { font-size: 34px; }
+  .sc .play, .ch .play { font-size: 17px; padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 340px) {
+  .gull { width: 90px; }
+  .hero { width: 104px; }
+  .name { font-size: 30px; }
+  .sc .play, .ch .play { font-size: 16px; }
+  .half { padding-block: 12px; }
+  .txt { gap: 6px; }
+  .logo { max-width: 150px; }
+  .sc .line, .ch .line { font-size: 14px; }
+}
 /* iPads, laptops and PCs: the halves side by side, each a poster; sizes follow the screen's height, with a floor and a cap */
 @media (min-width: 700px) {
   .bar { height: 48px; }
