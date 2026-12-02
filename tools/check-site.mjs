@@ -1,6 +1,5 @@
 // Checks the front page in Chrome and Edge (headless) at phone, iPad, laptop and PC sizes, served as GitHub Pages serves it.
-//   node tools/check-site.mjs [out-folder]      screenshots go to the out folder (default: ../front-page-screens beside the repo? no:
-//                                               the scratch folder given, or mocks/screens which git ignores)
+//   node tools/check-site.mjs [out-folder]      screenshots go to the folder given, or to mocks/screens (which git ignores)
 // For every browser and size:
 //   1. both Play buttons sit wholly on the first screen (above the fold)
 //   2. nothing runs off the side (no sideways scroll)
