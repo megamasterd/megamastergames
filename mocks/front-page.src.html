@@ -1,0 +1,227 @@
+<title>MegaMaster Games front page</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a quiet working sheet (cool grey, Scurries blue as its accent) that steps back so the two games' own looks carry
+   the mocks. Each mock is the real page drawn at real size, then scaled into a phone or iPad frame. */
+:root {
+  --bg: #eef1f5; --card: #ffffff; --fg: #141a22; --muted: #566270; --line: #d3d9e1; --accent: #2a5f8c; --pick: #ffd24a; --pick-ink: #2a1a0c;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-sc: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-ch: Lexend, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1319; --card: #171d26; --fg: #e8edf3; --muted: #9aa6b4; --line: #2a3441; --accent: #8cbbe3; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0f1319; --card: #171d26; --fg: #e8edf3; --muted: #9aa6b4; --line: #2a3441; --accent: #8cbbe3; color-scheme: dark }
+
+/*FONTS*/
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--ui); }
+.page { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+.intro { display: grid; gap: 10px; max-width: 62ch; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.intro h1 { font-size: clamp(26px, 6vw, 38px); font-weight: 800; }
+.intro p { color: var(--muted); }
+
+.layout { display: grid; gap: 16px; }
+.lhead { display: grid; gap: 6px; max-width: 64ch; }
+.lhead h2 { font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; background: var(--pick); color: var(--pick-ink); }
+.lhead p { color: var(--muted); }
+.devs { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 760px) { .devs { grid-template-columns: 340px 1fr; } }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); font-weight: 600; }
+.frame { background: #0b0d11; border-radius: 30px; padding: 10px; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(10, 20, 35, .18); max-width: 100%; }
+.frame.pc { border-radius: 14px; padding: 0; overflow: hidden; }
+.addr { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: #1c2129; color: #c9d1db; font: 500 12px/1 var(--ui); }
+.frame.phone .addr { border-radius: 20px 20px 0 0; justify-content: center; }
+.dots { display: flex; gap: 6px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a4350; }
+.addr b { font-weight: 500; background: #2a313b; padding: 4px 14px; border-radius: 6px; }
+.frame.phone .vp { border-radius: 0 0 20px 20px; }
+.vp { position: relative; overflow: hidden; background: #0e1116; }
+.vp > .site { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--k, .3)); }
+
+.qs { display: grid; gap: 14px; }
+.qs > h2 { font-size: 24px; font-weight: 800; }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; max-width: 760px; }
+.q h3 { font-size: 18px; font-weight: 700; }
+.q ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.q li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.q li b { font-weight: 700; }
+.q li span.k { font-size: 12px; font-weight: 800; white-space: nowrap; padding: 0 7px; min-width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; border: 1.5px solid var(--line); color: var(--muted); }
+.q li.rec span.k { background: var(--pick); color: var(--pick-ink); border-color: transparent; }
+.q .why { color: var(--muted); font-size: 14px; }
+.note { max-width: 760px; display: grid; gap: 8px; }
+.note h2 { font-size: 20px; font-weight: 800; }
+.note p, .note li { color: var(--muted); }
+.note ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.note b { color: var(--fg); }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ================= the front page itself (what ships), drawn at real size ================= */
+.site { --vh: 6.64px; width: 390px; color: #fff; font-family: var(--f-sc); -webkit-font-smoothing: antialiased; text-align: left; background: #0e1116; line-height: 1.4; }
+.site.wide { --vh: 7.8px; width: 1180px; }
+.site * { box-sizing: border-box; margin: 0; }
+.site a { text-decoration: none; }
+.halves { position: relative; }
+.half { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 20px; }
+.txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.art { position: relative; z-index: 1; flex: none; background: center / contain no-repeat; }
+.gull { background-image: var(--gull); aspect-ratio: 80 / 96; }
+.hero { background-image: var(--hero); aspect-ratio: 480 / 510; }
+.logo { background: var(--logo) left center / contain no-repeat; aspect-ratio: 350 / 122; width: 100%; max-width: 200px; }
+
+/* Scurries: its sky, its granite roofs, its own type and button */
+.sc { background: linear-gradient(180deg, #3f7fb0 0%, #2a4f74 58%, #1c2f44 100%); }
+.sc::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: var(--roofs) left bottom / auto 46px repeat-x; opacity: .9; }
+.kick { font-weight: 800; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #ffd24a; }
+.name { font-weight: 900; font-size: 38px; line-height: 1; letter-spacing: .01em; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+.sc .line { font-size: 15px; opacity: .92; }
+.sc .play { display: block; text-align: center; padding: 14px 12px; border-radius: 14px; font-weight: 800; font-size: 18px; color: #2a1a0c; background: linear-gradient(#ffd97a, #f0a93a); box-shadow: 0 4px 0 #9a651c; margin-top: 4px; }
+
+/* Chip Heist: night purple, halftone, stars, its lettering and its comic button */
+.ch { background: radial-gradient(ellipse at 26% 16%, #2c1f4c 0%, #1a1428 48%, #100c16 86%); font-family: var(--f-ch); }
+.ch::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#3a2c5e 1.7px, transparent 2px); background-size: 9px 9px; -webkit-mask-image: linear-gradient(transparent 30%, #000); mask-image: linear-gradient(transparent 30%, #000); opacity: .85; }
+.ch::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(1.4px 1.4px at 8% 12%, #e9e0ff, transparent), radial-gradient(1.2px 1.2px at 22% 30%, #e9e0ff, transparent),
+  radial-gradient(1.6px 1.6px at 44% 8%, #e9e0ff, transparent), radial-gradient(1.1px 1.1px at 63% 22%, #e9e0ff, transparent),
+  radial-gradient(1.5px 1.5px at 81% 10%, #e9e0ff, transparent), radial-gradient(1.2px 1.2px at 92% 34%, #e9e0ff, transparent),
+  radial-gradient(1.3px 1.3px at 70% 46%, #e9e0ff, transparent), radial-gradient(1.1px 1.1px at 35% 52%, #e9e0ff, transparent); opacity: .7; }
+.ch .line { font-weight: 600; font-size: 15px; color: #f4effc; letter-spacing: .03em; }
+.ch .play { display: block; text-align: center; padding: 11px 12px; border: 4px solid #0b0710; border-radius: 10px; font: 700 18px/1.1 var(--f-ch); letter-spacing: .03em; color: #1d1526; background: linear-gradient(#ffe36e 0 50%, #ffc928 50%); box-shadow: 4px 6px 0 #0b0710; margin-top: 6px; }
+
+.foot { padding: 22px 20px 26px; display: grid; gap: 6px; text-align: center; font-size: 13px; color: #aab4c0; background: #0e1116; }
+.foot .fl { font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #e8edf3; font-size: 12px; }
+.foot a { color: #ffd24a; text-decoration: underline; }
+.site.wide .foot { grid-auto-flow: column; justify-content: center; gap: 28px; padding: 26px; }
+
+.fold { position: absolute; left: 0; right: 0; top: calc(var(--vh) * 100); border-top: calc(3px / var(--k, 1)) dashed #ff4f3a; z-index: 9; pointer-events: none; }
+.fold span { position: absolute; right: 0; top: 0; background: #ff4f3a; color: #fff; font: 700 calc(11px / var(--k, 1)) / 1.3 var(--ui); padding: calc(2px / var(--k, 1)) calc(7px / var(--k, 1)); }
+
+/* ---- A: two halves under a slim label bar ---- */
+.bar { height: 40px; display: flex; align-items: center; justify-content: center; font: 800 12px/1 var(--f-sc); letter-spacing: .24em; text-transform: uppercase; color: #e8edf3; background: #0e1116; }
+.a .half { min-height: calc((var(--vh) * 100 - 40px) / 2); }
+.a .gull { width: 126px; }
+.a .hero { width: 150px; margin-left: -10px; }
+.a.wide .bar { height: 48px; font-size: 14px; }
+.a.wide .halves { display: grid; grid-template-columns: 1fr 1fr; }
+.a.wide .half { min-height: calc(var(--vh) * 100 - 48px); flex-direction: column; justify-content: center; text-align: center; gap: 22px; padding: 40px; }
+.a.wide .txt { align-items: center; flex: none; max-width: 440px; gap: 12px; }
+.a.wide .gull { width: calc(var(--vh) * 30); }
+.a.wide .hero { width: calc(var(--vh) * 42); margin: 0; }
+
+/* ---- B: the same halves, cut on a slant, the label on the cut ---- */
+.b .halves { background: #0b0710; }
+.b .half { flex-direction: column; justify-content: center; text-align: center; gap: 12px; padding: 26px 24px; }
+.b .txt { align-items: center; flex: none; }
+.b .logo { background-position: center; }
+.b .play { padding-inline: 36px; }
+.b .gull { width: 116px; }
+.b .hero { width: 168px; }
+.b .scw { position: relative; z-index: 2; }
+.b .sc { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 50px), 0 100%); padding-bottom: 70px; }
+.b .ch { position: relative; z-index: 1; margin-top: -44px; clip-path: polygon(0 50px, 100% 0, 100% 100%, 0 100%); padding-top: 72px; }
+.seam { position: absolute; left: 50%; bottom: 25px; transform: translate(-50%, 50%) rotate(-7deg); z-index: 3; background: #0e1116; color: #fff; border: 3px solid #ffd24a; border-radius: 99px; padding: 7px 16px; font: 800 11px/1 var(--f-sc); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.b.wide .halves { display: grid; grid-template-columns: 1fr 1fr; }
+.b.wide .scw { margin-right: -50px; }
+.b.wide .sc { min-height: calc(var(--vh) * 100); clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%); padding: 40px 130px 40px 40px; gap: 22px; }
+.b.wide .ch { margin: 0 0 0 -50px; clip-path: polygon(106px 0, 100% 0, 100% 100%, 6px 100%); padding: 40px 40px 40px 130px; gap: 22px; }
+.b.wide .seam { right: 50px; left: auto; bottom: auto; top: 50%; transform: translate(50%, -50%) rotate(-8deg); font-size: 14px; padding: 10px 20px; }
+.b.wide .gull { width: calc(var(--vh) * 30); }
+.b.wide .hero { width: calc(var(--vh) * 42); }
+
+/* ---- C: the label first, then a card for each game ---- */
+.c .head { padding: 28px 20px 22px; text-align: center; display: grid; gap: 8px; }
+.c .head h1 { font: 900 30px/1.05 var(--f-sc); letter-spacing: .01em; }
+.c .head p { color: #aab4c0; font-size: 15px; }
+.c .halves { display: grid; gap: 14px; padding: 0 14px 14px; }
+.c .half { border-radius: 22px; flex-direction: column; text-align: center; padding: 22px 20px 24px; gap: 12px; }
+.c .txt { align-items: center; width: 100%; flex: none; }
+.c .logo { background-position: center; }
+.c .play { align-self: stretch; }
+.c .gull { width: 116px; }
+.c .hero { width: 170px; }
+.c.wide .head { padding: 54px 20px 40px; }
+.c.wide .head h1 { font-size: 52px; }
+.c.wide .head p { font-size: 19px; }
+.c.wide .halves { grid-template-columns: 1fr 1fr; max-width: 1060px; margin: 0 auto; gap: 24px; padding: 0 32px 36px; }
+.c.wide .half { padding: 36px 40px 40px; }
+.c.wide .gull { width: 200px; }
+.c.wide .hero { width: 290px; }
+.c.wide .play { align-self: center; min-width: 280px; }
+
+/* bigger type on the wide halves (A and B) */
+.wide .name { font-size: 64px; }
+.wide .kick { font-size: 14px; }
+.wide .line { font-size: 19px !important; }
+.wide .logo { max-width: 340px; }
+.wide .play { font-size: 22px !important; padding: 16px 44px !important; }
+.c.wide .name { font-size: 56px; }
+</style>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">megamastergames.co.uk</p>
+    <h1>The front page: one half for each game</h1>
+    <p>Three layouts, my pick first. Each mock is the real page at real size, shrunk into a phone and an iPad or computer screen. The Play buttons open the real games. The red dashed line is where the first screen ends.</p>
+  </header>
+
+  <!--LAYOUTS-->
+
+  <section class="qs" aria-labelledby="qh">
+    <h2 id="qh">Three questions</h2>
+    <div class="q">
+      <h3>1. Which layout?</h3>
+      <ul>
+        <li class="rec"><span class="k">A</span><p><b>Two halves.</b> Recommended: both Play buttons on the first screen of a phone.</p></li>
+        <li><span class="k">B</span><p><b>The slanted cut.</b></p></li>
+        <li><span class="k">C</span><p><b>Label first, then cards.</b></p></li>
+      </ul>
+    </div>
+    <div class="q">
+      <h3>2. May Google and other search engines list the front page?</h3>
+      <ul>
+        <li class="rec"><span class="k">Yes</span><p><b>List it.</b> Recommended: people who search for MegaMaster Games or Scurries find it.</p></li>
+        <li><span class="k">No</span><p><b>Keep it unlisted,</b> like Chip Heist.</p></li>
+      </ul>
+      <p class="why">Chip Heist stays unlisted either way: its own pages tell search engines not to list them, and a link from the front page doesn't change that.</p>
+    </div>
+    <div class="q">
+      <h3>3. The line under each game's name</h3>
+      <ul>
+        <li class="rec"><span class="k">As&nbsp;is</span><p><b>As drawn.</b> Recommended. Scurries: its own line, “Guard the cone. Nick the chips. Mind the gulls.” Chip Heist: “Spell the words. Grab the chips. Pull off the heist.”</p></li>
+        <li><span class="k">Own</span><p><b>Your words:</b> type them in the chat.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="note" aria-labelledby="nh">
+    <h2 id="nh">What happens after you pick</h2>
+    <p>I build it as plain files: no tracking, no cookies, nothing loaded from anywhere else (Chip Heist's fonts ship with it), and no child named anywhere. The footer says what each game keeps and links Scurries' privacy page.</p>
+    <p>It goes on <b>GitHub Pages</b>, the same as Chip Heist. You'll get one short step list. The domain swaps over from the Scurries redirect in one sitting, so it's never blank.</p>
+    <p><b>To save a step,</b> you can make the empty repo now:</p>
+    <ol>
+      <li>Open <b>github.com/new</b>.</li>
+      <li>Name it <b>megamastergames</b>, set it to <b>Public</b>.</li>
+      <li>Leave everything else unticked (no README) and tap <b>Create repository</b>.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(function () {
+  function fit() {
+    document.querySelectorAll('.vp').forEach(function (vp) {
+      var site = vp.firstElementChild, k = vp.clientWidth / site.offsetWidth;
+      site.style.setProperty('--k', k);
+      vp.style.height = Math.ceil(site.offsetHeight * k) + 'px';
+    });
+  }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.querySelector('.page'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
