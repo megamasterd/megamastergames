@@ -46,15 +46,21 @@ for (const engine of ['firefox', 'webkit']) {
     const { ctx, page, outside, errs } = await open(browser, engine, w, h, scale, touch);
     const r = await page.evaluate(() => {
       const plays = [...document.querySelectorAll('.play')].map((p) => p.getBoundingClientRect());
+      const wraps = [...document.querySelectorAll('.line, .kick')].map((el) => {   // each line of words: one line, or no word left alone
+        const t = el.firstChild, txt = t.textContent, re = /\S+/g, per = {}; let m;
+        while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const y = Math.round(r.getClientRects()[0].top); per[y] = (per[y] || 0) + 1; }
+        const n = Object.values(per); return { text: txt.slice(0, 24), lines: n.length, ok: n.length === 1 || n.every((c) => c >= 2) };
+      });
       const lines = [...document.querySelectorAll('.play')].map((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
       const imgs = [...document.querySelectorAll('img.art')].map((i) => ({ cls: i.classList[1], w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height, nw: +i.getAttribute('width'), nh: +i.getAttribute('height'), ok: i.complete && i.naturalWidth > 0 }));
       const logo = document.querySelector('.logo svg').getBoundingClientRect();
-      return { lines, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, plays: plays.map((p) => ({ top: p.top, bottom: p.bottom, h: p.height })), imgs,
+      return { wraps, lines, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, plays: plays.map((p) => ({ top: p.top, bottom: p.bottom, h: p.height })), imgs,
         logo: { w: logo.width, h: logo.height }, fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '') + ' ' + f.weight) };
     });
     const tag = `${engine} ${name} ${w}x${h}@${scale}`;
     check(`${tag}: both Play buttons on the first screen`, r.plays.every((p) => p.bottom + 6 <= r.ih && p.top >= 0), JSON.stringify(r.plays.map((p) => Math.round(p.bottom))) + ' fold ' + r.ih);
     check(`${tag}: nothing off the side`, r.sw <= r.iw, `scrollWidth ${r.sw} > ${r.iw}`);
+    check(`${tag}: each line of words fits, or wraps with no word left alone`, r.wraps.every((w) => w.ok), JSON.stringify(r.wraps.filter((w) => !w.ok)));
     check(`${tag}: each Play's words on one line`, r.lines.every((n) => n === 1), JSON.stringify(r.lines));
     check(`${tag}: Play buttons big enough to tap`, r.plays.every((p) => p.h >= 44), JSON.stringify(r.plays.map((p) => p.h)));
     check(`${tag}: art drawn, never stretched, never past its size`, r.imgs.every((i) => i.ok && Math.abs(i.w / i.h - i.nw / i.nh) < 0.01 && i.w <= CAPS[i.cls] + 0.5), JSON.stringify(r.imgs));
