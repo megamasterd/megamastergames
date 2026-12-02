@@ -19,7 +19,7 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 ## Hosting
 
 - GitHub Pages, the same as Chip Heist. Rory makes the repo and does the GitHub and Cloudflare settings himself, from one short ordered step list. Push only to `megamasterd/megamastergames`.
-- The domain is on Rory's Cloudflare account. Until the swap, megamastergames.co.uk and www answer 302 to Scurries through a Cloudflare Redirect Rule ("megamastergames to Scurries") on placeholder A records. The DNS change and the rule's removal happen in ONE sitting, so the domain is never blank.
+- The domain is on Rory's Cloudflare account. Since 2 Dec 2026, 22:55, the apex has GitHub's four A records (185.199.108.153 to .111.153) and www is a CNAME to megamasterd.github.io, all DNS only (grey cloud: a proxied record would stop GitHub's certificate). The old "megamastergames to Scurries" Redirect Rule and its placeholder records are gone. scurries, chipheist and league are separate records; don't touch them from here.
 
 ## Where it stands
 
