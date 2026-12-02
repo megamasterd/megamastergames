@@ -1,0 +1,96 @@
+// The same checks as check-site.mjs, in Firefox and in WebKit (the engine Safari is built on), through Playwright.
+//   PLAYWRIGHT_DIR=<folder with node_modules/playwright-core> PLAYWRIGHT_BROWSERS_PATH=<its browsers> node tools/check-site-pw.mjs [out-folder]
+// Playwright and its browsers live in a test folder outside this repo (Rory's yes, 2 Dec 2026: downloaded for testing only).
+// WebKit on Windows is Safari's engine, not Safari: real Safari is checked on an iPhone and an iPad. Safari leaves links out of
+// Tab unless "Press Tab to highlight each item" is on, so WebKit's keyboard check focuses each link directly (see below).
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+const PWDIR = process.env.PLAYWRIGHT_DIR;
+if (!PWDIR) throw new Error('set PLAYWRIGHT_DIR to the folder holding node_modules/playwright-core');
+const pw = createRequire(path.join(PWDIR, 'x.js'))('playwright-core');
+const OUT = process.argv[2] || path.join(path.dirname(new URL(import.meta.url).pathname).replace(/^\/(\w:)/, '$1'), '..', 'mocks', 'screens');
+fs.mkdirSync(OUT, { recursive: true });
+
+const SIZES = [
+  ['phone-small', 375, 548, 2, true], ['phone', 390, 664, 3, true], ['phone-android', 412, 780, 2.625, true], ['phone-side', 844, 340, 3, true],
+  ['ipad-tall', 820, 1100, 2, true], ['ipad-side', 1180, 740, 2, true],
+  ['1366-browser', 1366, 600, 1], ['1366-full', 1366, 768, 1], ['1536-browser', 1536, 696, 1.25], ['1536-full', 1536, 864, 1.25],
+  ['1920-browser', 1920, 912, 1], ['1920-full', 1920, 1080, 1], ['2560-browser', 2560, 1272, 2], ['2560-full', 2560, 1440, 1],
+  ['ultrawide', 3440, 1300, 1], ['half-window', 683, 700, 1],
+];
+const SHOTS = new Set(['phone', 'ipad-side', '1366-browser', '2560-browser']);
+const CAPS = { gull: 340, hero: 460 };
+const LOGO = (() => { const m = fs.readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').match(/viewBox="([\d.\s-]+)" role="img" aria-label="Gully's Chip Heist"/); const v = m[1].trim().split(/\s+/).map(Number); return v[2] / v[3]; })();
+
+const { base, close } = await serve();
+let fails = 0;
+const check = (name, ok, info = '') => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  ' + info)); };
+
+async function open(browser, engine, w, h, scale, touch) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, hasTouch: !!touch, ...(engine === 'webkit' ? { isMobile: !!touch } : {}) });
+  const page = await ctx.newPage(), outside = [], went = [], errs = [];
+  await page.route('**/*', (r) => { const u = r.request().url(); if (u.startsWith(base) || u.startsWith('data:')) return r.continue(); (r.request().isNavigationRequest() ? went : outside).push(u); return r.abort(); });
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  return { ctx, page, outside, went, errs };
+}
+
+for (const engine of ['firefox', 'webkit']) {
+  const browser = await pw[engine].launch();
+  console.log(`\n== ${engine} ${browser.version()}`);
+  for (const [name, w, h, scale, touch] of SIZES) {
+    const { ctx, page, outside, errs } = await open(browser, engine, w, h, scale, touch);
+    const r = await page.evaluate(() => {
+      const plays = [...document.querySelectorAll('.play')].map((p) => p.getBoundingClientRect());
+      const imgs = [...document.querySelectorAll('img.art')].map((i) => ({ cls: i.classList[1], w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height, nw: +i.getAttribute('width'), nh: +i.getAttribute('height'), ok: i.complete && i.naturalWidth > 0 }));
+      const logo = document.querySelector('.logo svg').getBoundingClientRect();
+      return { iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, plays: plays.map((p) => ({ top: p.top, bottom: p.bottom, h: p.height })), imgs,
+        logo: { w: logo.width, h: logo.height }, fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '') + ' ' + f.weight) };
+    });
+    const tag = `${engine} ${name} ${w}x${h}@${scale}`;
+    check(`${tag}: both Play buttons on the first screen`, r.plays.every((p) => p.bottom + 6 <= r.ih && p.top >= 0), JSON.stringify(r.plays.map((p) => Math.round(p.bottom))) + ' fold ' + r.ih);
+    check(`${tag}: nothing off the side`, r.sw <= r.iw, `scrollWidth ${r.sw} > ${r.iw}`);
+    check(`${tag}: Play buttons big enough to tap`, r.plays.every((p) => p.h >= 44), JSON.stringify(r.plays.map((p) => p.h)));
+    check(`${tag}: art drawn, never stretched, never past its size`, r.imgs.every((i) => i.ok && Math.abs(i.w / i.h - i.nw / i.nh) < 0.01 && i.w <= CAPS[i.cls] + 0.5), JSON.stringify(r.imgs));
+    check(`${tag}: logo kept its shape`, Math.abs(r.logo.w / r.logo.h - LOGO) < 0.02, JSON.stringify(r.logo));
+    check(`${tag}: fonts loaded`, ['Russo One 400', 'Lexend 600', 'Lexend 700'].every((f) => r.fonts.includes(f)), r.fonts.join(', '));
+    check(`${tag}: nothing asked of any other site`, outside.length === 0, outside.join(' '));
+    check(`${tag}: no console errors`, errs.length === 0, errs.join(' | '));
+    if (SHOTS.has(name)) await page.screenshot({ path: path.join(OUT, `${engine}-${name}.png`) });
+    await ctx.close();
+  }
+
+  // keyboard and mouse, at the smallest laptop
+  const { ctx, page, went } = await open(browser, engine, 1366, 600, 1, false);
+  const focus = () => page.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return { text: a.textContent.trim().slice(0, 40), href: a.href || '', ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }; });
+  const order = [];
+  if (engine === 'webkit') {
+    // Playwright's WebKit on Windows moves no focus with Tab or Alt+Tab (checked 2 Dec 2026: focus stays on the page), as
+    // Safari leaves links out of Tab by default. So the ring is checked by a key press, then focusing each link in page order.
+    await page.keyboard.press('Shift');
+    for (const sel of ['.sc .play', '.ch .play', '.foot a']) { await page.focus(sel); order.push(await focus()); }
+    check(`${engine} keyboard: links in page order Play Scurries, Play Chip Heist, footer (focused directly; Safari leaves links out of Tab by default)`, order[0].text === 'Play Scurries' && order[1].text === 'Play Chip Heist' && order[2].href.endsWith('/privacy'), JSON.stringify(order));
+  } else {
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Tab'); order.push(await focus()); }
+    check(`${engine} keyboard (Tab): Play Scurries, Play Chip Heist, then the footer link`, order[0].text === 'Play Scurries' && order[1].text === 'Play Chip Heist' && order[2].href.endsWith('/privacy'), JSON.stringify(order));
+  }
+  check(`${engine} keyboard: each Play shows a focus ring`, order[0].ring && order[1].ring, JSON.stringify(order));
+  for (const sel of ['.ch .play', '.sc .play']) { await page.focus(sel); await page.keyboard.press('Enter'); await page.waitForTimeout(400); await page.goto(base, { waitUntil: 'networkidle' }).catch(() => {}); }
+  check(`${engine} keyboard: Enter on each Play goes to its game`, went.includes('https://chipheist.megamastergames.co.uk/') && went.includes('https://scurries.megamastergames.co.uk/'), went.join(' '));
+  const moved = [];
+  for (const sel of ['.sc .play', '.ch .play']) {
+    const before = await page.$eval(sel, (e) => getComputedStyle(e).transform);
+    await page.hover(sel); await page.waitForTimeout(200);
+    moved.push(before !== await page.$eval(sel, (e) => getComputedStyle(e).transform));
+  }
+  check(`${engine} mouse: each Play lifts under the pointer`, moved.every(Boolean), JSON.stringify(moved));
+  await ctx.close();
+  await browser.close();
+}
+close();
+console.log(`\n${fails ? fails + ' FAILED' : 'ALL PASSED'}  (screens in ${OUT})`);
+process.exit(fails ? 1 : 0);
