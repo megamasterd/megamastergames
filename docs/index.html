@@ -69,7 +69,9 @@ img, svg { display: block; }
 .kick { font-weight: 800; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--sc-gold); }
 .name { font-weight: 900; font-size: 38px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
 .sc .line { font-size: 15px; opacity: .92; }
-.sc .play { display: block; text-align: center; padding: 14px 12px; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.4; color: #2a1a0c; background: linear-gradient(#ffd97a, #f0a93a); box-shadow: 0 4px 0 #9a651c; margin-top: 4px; }
+.sc .play { display: block; text-align: center; padding: 14px 12px; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.4; color: #2a1a0c; background: linear-gradient(#ffe8a3, #ffd25e 45%, #f0a93a 55%, #f7b94e); box-shadow: 0 4px 0 #9a651c, inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -2px 0 rgba(154, 101, 28, .25), 0 8px 22px rgba(255, 190, 70, .35); margin-top: 4px; }
+/* its shine: soft glassy light across the top, as Scurries draws things */
+.sc .play::before { content: ""; position: absolute; z-index: -1; left: 5%; right: 5%; top: 3px; height: 46%; border-radius: 11px 11px 50% 50% / 11px 11px 14px 14px; background: linear-gradient(rgba(255, 255, 255, .85), rgba(255, 255, 255, .12)); pointer-events: none; }
 
 /* Chip Heist: night purple, halftone, stars, its lettering and its comic-book button */
 .ch { background: radial-gradient(ellipse at 26% 16%, #2c1f4c 0%, #1a1428 48%, #100c16 86%); font-family: var(--f-ch); }
@@ -82,16 +84,24 @@ img, svg { display: block; }
 .logo { width: 100%; max-width: 171px; }
 .logo svg { width: 100%; height: auto; overflow: visible; }
 .ch .line { font-weight: 600; font-size: 15px; color: #f4effc; letter-spacing: .03em; }
-.ch .play { display: block; text-align: center; padding: 11px 12px; border: 4px solid var(--ink); border-radius: 10px; font: 700 18px/1.1 var(--f-ch); letter-spacing: .03em; color: #1d1526; background: linear-gradient(#ffe36e 0 50%, #ffc928 50%); box-shadow: 4px 6px 0 var(--ink); margin-top: 6px; }
+.ch .play { display: block; text-align: center; padding: 11px 12px; border: 4px solid var(--ink); border-radius: 10px; font: 700 18px/1.1 var(--f-ch); letter-spacing: .03em; color: #1d1526; background: linear-gradient(#fff08a, #ffe36e 50%, #ffc928 50%, #ffb31a); box-shadow: 4px 6px 0 var(--ink), inset 0 -4px 0 rgba(201, 133, 14, .45); margin-top: 6px; }
+/* its shine: a comic-book glint, a white stripe and a dot, as Chip Heist's art draws shine */
+.ch .play::before { content: ""; position: absolute; z-index: -1; left: 9px; top: 5px; width: max(48px, 26%); height: 7px; border-radius: 4px 0 0 4px; pointer-events: none;
+  background: radial-gradient(circle at calc(100% - 3.5px) 50%, #fff 3px, transparent 3.6px), linear-gradient(90deg, #fff 0 calc(100% - 13px), transparent 0); opacity: .9; }
 
 /* hover (with a mouse), press and keyboard focus, each in its own game's manner */
-.play { transition: transform .08s, box-shadow .08s, filter .12s; }
+.play { position: relative; overflow: hidden; isolation: isolate; transition: transform .08s, box-shadow .08s, filter .12s; }
+/* a streak of light sweeps across each Play every few seconds (not together), behind the words */
+.play::after { content: ""; position: absolute; z-index: -1; top: -30%; bottom: -30%; left: 0; width: 28%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); transform: translateX(-150%) skewX(-20deg); animation: sheen 5s ease-in-out 1s infinite; }
+.ch .play::after { animation-delay: 3.5s; }
+@keyframes sheen { 0% { transform: translateX(-150%) skewX(-20deg); } 30%, 100% { transform: translateX(420%) skewX(-20deg); } }
 @media (hover: hover) {
-  .sc .play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 6px 0 #9a651c; }
-  .ch .play:hover { transform: translate(-2px, -2px); box-shadow: 6px 8px 0 var(--ink); }
+  .sc .play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 6px 0 #9a651c, inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -2px 0 rgba(154, 101, 28, .25), 0 10px 26px rgba(255, 190, 70, .5); }
+  .ch .play:hover { transform: translate(-2px, -2px); box-shadow: 6px 8px 0 var(--ink), inset 0 -4px 0 rgba(201, 133, 14, .45); }
 }
-.sc .play:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a651c; }
-.ch .play:active { transform: translate(3px, 4px); box-shadow: 1px 2px 0 var(--ink); }
+.sc .play:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a651c, inset 0 1px 0 rgba(255, 255, 255, .8); }
+.ch .play:active { transform: translate(3px, 4px); box-shadow: 1px 2px 0 var(--ink), inset 0 -4px 0 rgba(201, 133, 14, .45); }
 .play:focus { outline: none; }
 .sc .play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .ch .play:focus-visible { outline: 4px solid var(--loot); outline-offset: 4px; }
@@ -132,6 +142,7 @@ img, svg { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .play { transition: none; }
+  .play::after { animation: none; display: none; }
   .sc .play:hover, .ch .play:hover, .sc .play:active, .ch .play:active { transform: none; }
 }
 </style>
