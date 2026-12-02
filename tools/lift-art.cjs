@@ -1,4 +1,4 @@
-// Lifts each game's hero art into art/ as plain SVG files, from the games' own drawing code. Read only: it never
+// Lifts each game's hero art into docs/art/ as plain SVG files, from the games' own drawing code. Read only: it never
 // writes to either game's folder. Run from this folder: node tools/lift-art.cjs
 //   Scurries' gull: gullSVG() in ../Scurries/scurries-live.html (the big drawing, the plain grey gull with a poke of chips)
 //   Gully: gully() and logo() in ../Word Game, game/js/art.js on the branch named below
@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), UP = path.join(ROOT, '..');
 const SCURRIES = path.join(UP, 'Scurries'), WORD = path.join(UP, 'Word Game'), WORD_BRANCH = 'weekly';
 const git = (dir, args) => cp.execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 64 << 20 });
-const out = (name, svg) => { fs.writeFileSync(path.join(ROOT, 'art', name), svg + '\n'); console.log('art/' + name, svg.length); };
+const out = (name, svg) => { fs.writeFileSync(path.join(ROOT, 'docs', 'art', name), svg + '\n'); console.log('docs/art/' + name, svg.length); };
 
 // ---- Scurries: cut the gullSVG block out of the live page and run it on its own
 const sHash = git(SCURRIES, ['rev-parse', '--short', 'HEAD']).trim();
@@ -28,7 +28,6 @@ const window = {};
 new Function('window', git(WORD, ['show', WORD_BRANCH + ':game/js/art.js']))(window);
 const A = window.ART, note = what => `<!-- ${what}, from art.js in Word Game (branch ${WORD_BRANCH} at ${wHash}) -->`;
 const gully = A.gully(400).replace(/ width="\d+" height="\d+"/, '');
-out('gully.svg', gully.replace('>', '>' + note('Gully, gully()')));
 out('chip-logo.svg', A.logo().replace(/ width="\d+" height="\d+"/, '').replace('>', '>' + note('The logo, logo(); its lettering needs Russo One on the page')));
 // Gully in front of the home screen's moon and its rays (the moon from homeSky(), the same colours and ink)
 const OUT = A.OUT, rays = (() => { const r = A.rng(9); let s = ''; for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, w = .05 + r() * .06, L = 330 * (.7 + r() * .3); s += `<path d="M0 0L${(Math.cos(t - w) * L).toFixed(0)} ${(Math.sin(t - w) * L).toFixed(0)}L${(Math.cos(t + w) * L).toFixed(0)} ${(Math.sin(t + w) * L).toFixed(0)}Z"/>`; } return s; })();

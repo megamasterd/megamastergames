@@ -9,11 +9,11 @@ const font = (fam, w, file) => `@font-face { font-family: '${fam}'; font-weight:
 
 // the logo's lettering needs Russo One inside the SVG itself, since an SVG used as a picture can't see the page's fonts
 const russo = `<style>@font-face{font-family:'Russo One';src:url(data:font/woff2;base64,${b64('docs/fonts/russo-one-latin-400-normal.woff2')}) format('woff2');}</style>`;
-const logo = rd('art/chip-logo.svg').toString().replace('<defs>', '<defs>' + russo);
+const logo = rd('docs/art/chip-logo.svg').toString().replace('<defs>', '<defs>' + russo);
 const roofs = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60"><path d="M0 60V34H22V26H28V34H58V22L74 10L90 22V34H112V24H118V18H124V24H130V34H168V28H200V20H206V28H214V34H240V16L262 4L284 16V34H300V26H306V34H340V24H346V30H372V22H378V34H400V60Z" fill="#16273a"/><g fill="#ffd24a" opacity=".75"><rect x="36" y="42" width="6" height="8"/><rect x="140" y="44" width="6" height="8"/><rect x="252" y="40" width="6" height="8"/><rect x="318" y="44" width="6" height="8"/><rect x="384" y="42" width="6" height="8"/></g></svg>`;
 
 const fonts = [font('Lexend', 600, 'lexend-latin-600-normal.woff2'), font('Lexend', 700, 'lexend-latin-700-normal.woff2')].join('\n')
-  + `\n.site { --gull: ${svgURI(rd('art/scurries-gull.svg').toString())}; --hero: ${svgURI(rd('art/chip-hero.svg').toString())}; --logo: ${svgURI(logo)}; --roofs: ${svgURI(roofs)}; }`;
+  + `\n.site { --gull: ${svgURI(rd('docs/art/scurries-gull.svg').toString())}; --hero: ${svgURI(rd('docs/art/chip-hero.svg').toString())}; --logo: ${svgURI(logo)}; --roofs: ${svgURI(roofs)}; }`;
 
 // the two halves, the same markup in every layout
 const SC = `<section class="half sc"><div class="art gull" role="img" aria-label="Scurries' seagull with a poke of chips"></div><div class="txt"><p class="kick">An Aberdeen seagull saga</p><h2 class="name">SCURRIES</h2><p class="line">Guard the cone. Nick the chips. Mind the gulls.</p><a class="play" href="https://scurries.megamastergames.co.uk/" target="_blank" rel="noopener">Play Scurries</a></div></section>`;

@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" aria-hidden="true"><!-- Gully, gully(), from art.js in Word Game (branch weekly at 0528666) --><defs><pattern id="g1d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="3" cy="3" r="1.4" fill="#0b0710"/></pattern>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -60 480 510" aria-hidden="true"><!-- Gully on his bin before the moon: gully() and the moon of homeSky(), from art.js in Word Game (branch weekly at e190d70) -->
+<defs><radialGradient id="mm-moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fff4d0"/><stop offset="1" stop-color="#e8cf8f"/></radialGradient></defs>
+<g transform="translate(170 120)" fill="#ffb36b" opacity=".09"><path d="M0 0L253 -21L253 21Z"/><path d="M0 0L292 57L277 110Z"/><path d="M0 0L258 141L235 176Z"/><path d="M0 0L203 208L177 230Z"/><path d="M0 0L126 237L96 250Z"/><path d="M0 0L68 304L20 311Z"/><path d="M0 0L-12 260L-62 253Z"/><path d="M0 0L-100 298L-160 271Z"/><path d="M0 0L-187 256L-227 222Z"/><path d="M0 0L-230 185L-264 133Z"/><path d="M0 0L-256 92L-265 61Z"/><path d="M0 0L-244 27L-244 -27Z"/><path d="M0 0L-323 -62L-305 -123Z"/><path d="M0 0L-239 -132L-219 -162Z"/><path d="M0 0L-227 -234L-200 -258Z"/><path d="M0 0L-148 -257L-97 -280Z"/><path d="M0 0L-57 -244L-14 -250Z"/><path d="M0 0L25 -295L59 -290Z"/><path d="M0 0L118 -306L154 -290Z"/><path d="M0 0L141 -192L170 -167Z"/><path d="M0 0L228 -175L254 -135Z"/><path d="M0 0L244 -91L255 -56Z"/></g>
+<circle cx="170" cy="120" r="132" fill="url(#mm-moon)" stroke="#0b0710" stroke-width="6"/>
+<path d="M225 1A132 132 0 0 1 198 250A146 146 0 0 0 225 1Z" fill="#c9ae6e"/>
+<circle cx="118" cy="62" r="18" fill="#d9c288"/><circle cx="196" cy="176" r="12" fill="#d9c288"/><circle cx="96" cy="148" r="10" fill="#d9c288"/>
+<svg x="0" y="0" width="400" height="440" viewBox="0 0 400 440"><defs><pattern id="g1d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="3" cy="3" r="1.4" fill="#0b0710"/></pattern>
 <clipPath id="g1b"><path d="M112 216C116 172 138 134 176 114C196 102 212 92 232 94C264 98 292 132 294 170C296 202 282 226 258 236L152 236C134 232 118 226 112 216Z"/></clipPath><clipPath id="g1h"><path d="M190 98C184 72 188 48 206 34L270 24C286 28 298 42 304 58L306 74C302 90 292 100 280 106C254 116 216 114 190 98Z"/></clipPath><clipPath id="g1w"><path d="M170 120C204 124 236 150 242 188C246 210 232 224 208 226L122 228L54 238L72 224L46 220L78 210L62 200L104 196C112 164 134 132 170 120Z"/></clipPath><clipPath id="g1k"><path d="M84 282H316L302 420H98Z"/></clipPath></defs>
 <ellipse cx="200" cy="432" rx="176" ry="9" fill="#0b0710" opacity=".55"/>
 <g stroke="#0b0710" stroke-linejoin="round" stroke-linecap="round">
@@ -71,4 +77,4 @@
  <path d="M26.5 26H38.5Q38.5 33.5 32.5 33.5Q26.5 33.5 26.5 26Z" fill="none" stroke-width="1.6"/></g>
  <path d="M210 36Q262 32 308 46" fill="none" stroke-width="8"/>
  <path d="M246 18L254 36M256 16L264 34" fill="none" stroke-width="3.5"/>
-</g></svg>
+</g></svg></svg>

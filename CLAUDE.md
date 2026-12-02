@@ -21,6 +21,12 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 - GitHub Pages, the same as Chip Heist. Rory makes the repo and does the GitHub and Cloudflare settings himself, from one short ordered step list. Push only to `megamasterd/megamastergames`.
 - The domain is on Rory's Cloudflare account. Until the swap, megamastergames.co.uk and www answer 302 to Scurries through a Cloudflare Redirect Rule ("megamastergames to Scurries") on placeholder A records. The DNS change and the rule's removal happen in ONE sitting, so the domain is never blank.
 
+## Where it stands
+
+- 2 Dec 2026: Rory picked layout A, two halves ("1 two halves"), from the mock page https://claude.ai/artifact/XJXmRzjREPRBBnVbQUXD34. Search engines may list the front page and the two lines stay as drawn (the recommended answers; he may still change them).
+- Built in `docs/`. `node tools/check-site.mjs <folder>` passes in Chrome and Edge at 16 sizes, from a small phone to 3440 wide (both Play buttons on the first screen, no sideways scroll, art never stretched or past its size, fonts loaded, no request to any other site, no console errors), plus Tab, Enter, focus rings and hover. Firefox and WebKit (Safari's engine) are not on this PC; real Safari is checked on Rory's iPhone and iPad.
+- `node tools/make-images.mjs` remakes `docs/share.png` and `docs/apple-touch-icon.png` after a change to the look.
+
 ## Working with Rory
 
 - He rules from tappable mocks on his phone. Give a recommendation, not a survey. Keep messages short and plain, and end each with a bold "Waiting on you:" list, or "Nothing waiting on you."

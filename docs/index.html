@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>MegaMaster Games: Scurries and Gully's Chip Heist</title>
+<meta name="description" content="Two games to play in your browser: Scurries, an Aberdeen seagull saga, and Gully's Chip Heist, a reading and spelling game.">
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://megamastergames.co.uk/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MegaMaster Games">
+<meta property="og:title" content="MegaMaster Games">
+<meta property="og:description" content="Two games to play in your browser: Scurries and Gully's Chip Heist.">
+<meta property="og:url" content="https://megamastergames.co.uk/">
+<meta property="og:image" content="https://megamastergames.co.uk/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lexend-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--
+  MegaMaster Games' front page: one half for each game, each in its own game's look, with a Play button to its own address.
+  Plain static files: no scripts, no cookies, no tracking, nothing loaded from anywhere else (the policy above enforces it).
+  Scurries' half uses Scurries' own system font, sky and button. Chip Heist's half ships Chip Heist's fonts (Lexend and
+  Russo One, SIL Open Font Licence, the licences in fonts/). The art is lifted from each game by tools/lift-art.cjs.
+  Sizes on a wide screen follow its height with a floor and a cap, so both Play buttons sit on the first screen of a
+  1366 x 768 laptop and nothing grows past its drawn size on a big one.
+-->
+<style>
+@font-face { font-family: 'Russo One'; font-weight: 400; font-display: block; src: url(fonts/russo-one-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Lexend; font-weight: 600; font-display: swap; src: url(fonts/lexend-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Lexend; font-weight: 700; font-display: swap; src: url(fonts/lexend-latin-700-normal.woff2) format('woff2'); }
+
+:root {
+  --vh: 1vh;
+  --f-sc: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;   /* Scurries' own font: the system's rounded face */
+  --f-ch: Lexend, system-ui, sans-serif;                                           /* Chip Heist's */
+  --label: #0e1116; --label-ink: #e8edf3; --muted: #aab4c0;
+  --sc-gold: #ffd24a; --ink: #0b0710; --loot: #ffd23f;
+  color-scheme: dark;
+}
+@supports (height: 1svh) { :root { --vh: 1svh; } }   /* the phone's screen without its bars, where the browser knows it */
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--label); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { color: #fff; font: 400 16px/1.4 var(--f-sc); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+
+/* the label */
+.bar { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label); }
+.bar h1 { font: 800 12px/1 var(--f-sc); letter-spacing: .24em; text-transform: uppercase; color: var(--label-ink); }
+
+/* the two halves: stacked on a phone, each half's art beside its words */
+.half { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 20px; min-height: calc((var(--vh) * 100 - 40px) / 2); }
+.txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.line { text-wrap: balance; }
+.art { position: relative; z-index: 1; flex: none; height: auto; max-width: 100%; }
+.gull { width: 126px; }
+.hero { width: 150px; margin-left: -10px; }
+
+/* Scurries: its sky, granite roofs, its own type and its button */
+.sc { background: linear-gradient(180deg, #3f7fb0 0%, #2a4f74 58%, #1c2f44 100%); }
+.sc::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: url(art/roofs.svg) left bottom / auto 46px repeat-x; opacity: .9; }
+.kick { font-weight: 800; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--sc-gold); }
+.name { font-weight: 900; font-size: 38px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+.sc .line { font-size: 15px; opacity: .92; }
+.sc .play { display: block; text-align: center; padding: 14px 12px; border-radius: 14px; font-weight: 800; font-size: 18px; line-height: 1.4; color: #2a1a0c; background: linear-gradient(#ffd97a, #f0a93a); box-shadow: 0 4px 0 #9a651c; margin-top: 4px; }
+
+/* Chip Heist: night purple, halftone, stars, its lettering and its comic-book button */
+.ch { background: radial-gradient(ellipse at 26% 16%, #2c1f4c 0%, #1a1428 48%, #100c16 86%); font-family: var(--f-ch); }
+.ch::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#3a2c5e 1.7px, transparent 2px); background-size: 9px 9px; -webkit-mask-image: linear-gradient(transparent 30%, #000); mask-image: linear-gradient(transparent 30%, #000); opacity: .85; }
+.ch::after { content: ""; position: absolute; inset: 0; opacity: .7; background:
+  radial-gradient(1.4px 1.4px at 8% 12%, #e9e0ff, transparent), radial-gradient(1.2px 1.2px at 22% 30%, #e9e0ff, transparent),
+  radial-gradient(1.6px 1.6px at 44% 8%, #e9e0ff, transparent), radial-gradient(1.1px 1.1px at 63% 22%, #e9e0ff, transparent),
+  radial-gradient(1.5px 1.5px at 81% 10%, #e9e0ff, transparent), radial-gradient(1.2px 1.2px at 92% 34%, #e9e0ff, transparent),
+  radial-gradient(1.3px 1.3px at 70% 46%, #e9e0ff, transparent), radial-gradient(1.1px 1.1px at 35% 52%, #e9e0ff, transparent); }
+.logo { width: 100%; max-width: 171px; }
+.logo svg { width: 100%; height: auto; overflow: visible; }
+.ch .line { font-weight: 600; font-size: 15px; color: #f4effc; letter-spacing: .03em; }
+.ch .play { display: block; text-align: center; padding: 11px 12px; border: 4px solid var(--ink); border-radius: 10px; font: 700 18px/1.1 var(--f-ch); letter-spacing: .03em; color: #1d1526; background: linear-gradient(#ffe36e 0 50%, #ffc928 50%); box-shadow: 4px 6px 0 var(--ink); margin-top: 6px; }
+
+/* hover (with a mouse), press and keyboard focus, each in its own game's manner */
+.play { transition: transform .08s, box-shadow .08s, filter .12s; }
+@media (hover: hover) {
+  .sc .play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 6px 0 #9a651c; }
+  .ch .play:hover { transform: translate(-2px, -2px); box-shadow: 6px 8px 0 var(--ink); }
+}
+.sc .play:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a651c; }
+.ch .play:active { transform: translate(3px, 4px); box-shadow: 1px 2px 0 var(--ink); }
+.play:focus { outline: none; }
+.sc .play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.ch .play:focus-visible { outline: 4px solid var(--loot); outline-offset: 4px; }
+.foot a:focus-visible { outline: 3px solid var(--sc-gold); outline-offset: 3px; border-radius: 2px; }
+
+/* the footer */
+.foot { padding: 22px 20px 26px; display: grid; gap: 6px; text-align: center; font-size: 13px; color: var(--muted); background: var(--label); }
+.foot .fl { font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--label-ink); font-size: 12px; }
+.foot a { color: var(--sc-gold); text-decoration: underline; text-underline-offset: 2px; }
+
+/* iPads, laptops and PCs: the halves side by side, each a poster; sizes follow the screen's height, with a floor and a cap */
+@media (min-width: 700px) {
+  .bar { height: 48px; }
+  .bar h1 { font-size: 14px; }
+  .halves { display: grid; grid-template-columns: 1fr 1fr; }
+  .half { min-height: calc(var(--vh) * 100 - 48px); flex-direction: column; justify-content: center; text-align: center; gap: clamp(14px, calc(var(--vh) * 3), 36px); padding: clamp(24px, calc(var(--vh) * 4), 64px); }
+  .txt { align-items: center; flex: none; width: 100%; max-width: clamp(440px, calc(var(--vh) * 60), 680px); gap: clamp(10px, calc(var(--vh) * 1.6), 18px); }
+  .gull { width: clamp(150px, calc(var(--vh) * 28), 340px); }
+  .hero { width: clamp(190px, calc(var(--vh) * 37), 460px); margin: 0; }
+  .name { font-size: clamp(52px, calc(var(--vh) * 8.5), 104px); }
+  .kick { font-size: clamp(13px, calc(var(--vh) * 1.9), 18px); }
+  .sc .line, .ch .line { font-size: clamp(17px, calc(var(--vh) * 2.6), 26px); }
+  .logo { width: clamp(222px, calc(var(--vh) * 37.6), 444px); max-width: 100%; }
+  .sc .play, .ch .play { font-size: clamp(20px, calc(var(--vh) * 3), 28px); padding: clamp(13px, calc(var(--vh) * 2), 22px) clamp(28px, calc(var(--vh) * 5), 64px); min-width: min(100%, clamp(260px, calc(var(--vh) * 40), 420px)); }
+  .foot { grid-auto-flow: column; justify-content: center; align-items: baseline; gap: 28px; padding: 26px; }
+}
+/* a phone on its side, or a short laptop window: side by side still, each half's art beside its words again */
+@media (min-width: 700px) and (max-height: 540px) {
+  .half { flex-direction: row; text-align: left; gap: 16px; padding: 18px 20px; }
+  .txt { align-items: stretch; flex: 1; width: auto; max-width: none; gap: 8px; }
+  .gull { width: calc(var(--vh) * 30); max-width: 30%; }
+  .hero { width: calc(var(--vh) * 38); max-width: 38%; }
+  .name { font-size: clamp(32px, calc(var(--vh) * 9), 52px); }
+  .kick { font-size: 11px; }
+  .sc .line, .ch .line { font-size: 15px; }
+  .logo { width: 100%; max-width: 205px; }
+  .sc .play, .ch .play { font-size: 18px; padding: 12px; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play { transition: none; }
+  .sc .play:hover, .ch .play:hover, .sc .play:active, .ch .play:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><h1>MegaMaster Games</h1></header>
+<main class="halves">
+  <section class="half sc" aria-labelledby="sc-name">
+    <img class="art gull" src="art/scurries-gull.svg" width="80" height="96" alt="Scurries' seagull, with a poke of chips in its beak">
+    <div class="txt">
+      <p class="kick">An Aberdeen seagull saga</p>
+      <h2 class="name" id="sc-name">Scurries</h2>
+      <p class="line">Guard the cone. Nick the chips. Mind the gulls.</p>
+      <a class="play" href="https://scurries.megamastergames.co.uk/">Play Scurries</a>
+    </div>
+  </section>
+  <section class="half ch" aria-labelledby="ch-name">
+    <img class="art hero" src="art/chip-hero.svg" width="480" height="510" alt="Gully the gull on his bin in shades and a gold chain, in front of the moon">
+    <div class="txt">
+      <h2 class="logo" id="ch-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 299 122" role="img" aria-label="Gully's Chip Heist"><!-- the logo, from logo() in Chip Heist's art.js (Word Game, branch weekly at 0528666); its box trimmed to the lettering (x 4 to 299) so it centres --><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset=".52" stop-color="#ffe36e"/><stop offset=".52" stop-color="#ffb31a"/></linearGradient></defs><g font-family="'Russo One',Lexend,sans-serif" letter-spacing="1"><text x="10" y="52" font-size="42" fill="#0b0710" stroke="#0b0710" stroke-width="12" stroke-linejoin="round" transform="translate(5 6)">GULLY'S</text><text x="10" y="52" font-size="42" fill="url(#lg)" stroke="#0b0710" stroke-width="9" stroke-linejoin="round" paint-order="stroke">GULLY'S</text><text x="10" y="108" font-size="46" fill="#0b0710" stroke="#0b0710" stroke-width="12" stroke-linejoin="round" transform="translate(5 6)">CHIP HEIST</text><text x="10" y="108" font-size="46" fill="url(#lg)" stroke="#0b0710" stroke-width="9" stroke-linejoin="round" paint-order="stroke">CHIP HEIST</text></g></svg></h2>
+      <p class="line">Spell the words. Grab the chips. Pull off the heist.</p>
+      <a class="play" href="https://chipheist.megamastergames.co.uk/">Play Chip Heist</a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p class="fl">MegaMaster Games</p>
+  <p>Scurries: <a href="https://scurries.megamastergames.co.uk/privacy">what it keeps</a></p>
+  <p>Gully's Chip Heist keeps your progress on your device only.</p>
+  <p>This page sets no cookies and has no tracking.</p>
+</footer>
+</body>
+</html>
