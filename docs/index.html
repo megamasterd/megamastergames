@@ -155,7 +155,10 @@ img, svg { display: block; }
   .txt { align-items: center; flex: none; width: 100%; max-width: clamp(440px, calc(var(--vh) * 60), 680px); gap: clamp(10px, calc(var(--vh) * 1.6), 18px); }
   .gull { width: clamp(150px, calc(var(--vh) * 28), 340px); }
   .hero { width: clamp(190px, calc(var(--vh) * 37), 460px); margin: 0; }
-  .name { font-size: clamp(52px, calc(var(--vh) * 8.5), 104px); }
+  /* SCURRIES follows the screen's height, but never past its half's width (an upright iPad is tall and narrow): the half is
+     50vw less its padding (the .half rule above). The word is 4.9 times its size in Segoe UI; 5.9 leaves room for wider
+     rounded faces (Apple's). Anywhere it fits, this changes nothing. */
+  .name { font-size: min(clamp(52px, calc(var(--vh) * 8.5), 104px), calc((50vw - 2 * clamp(24px, calc(var(--vh) * 4), 64px)) / 5.9)); }
   .kick { font-size: clamp(13px, calc(var(--vh) * 1.9), 18px); }
   .sc .line, .ch .line { font-size: clamp(17px, calc(var(--vh) * 2.6), 26px); }
   .logo { width: clamp(271px, calc(var(--vh) * 45.9), 542px); max-width: 100%; }
