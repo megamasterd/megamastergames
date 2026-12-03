@@ -1,7 +1,8 @@
 // Lifts each game's hero art into docs/art/ as plain SVG files, from the games' own drawing code. Read only: it never
-// writes to either game's folder. Run from this folder: node tools/lift-art.cjs [scurries | chip]  (no word: both)
+// writes to either game's folder. Run from this folder: node tools/lift-art.cjs [scurries | chip | title]  (no word: all)
 //   Scurries' gull: gullSVG() in ../Scurries/scurries-live.html (the big drawing, the plain grey gull, nothing in its beak)
-//   Gully: gully() and logo() in ../Word Game, game/js/art.js on the branch named below
+//   Gully: gully(), homeSky(), nightCity() and homeAtmos() in ../Word Game, game/js/art.js on the branch named below
+//   The title: title() from the same art.js, written into docs/index.html, with its font from the game's fonts/
 // The commits they came from are written into each SVG as a comment. Re-run only to take newer art; then check the page.
 // Name the one game you mean to change: a run for both also takes whatever has changed in the other game's art since.
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -37,7 +38,6 @@ new Function('window', git(WORD, ['show', WORD_BRANCH + ':game/js/art.js']))(win
 const A = window.ART, T = A.TOK, noir = (fn) => A.withLook('noir', fn);
 const note = what => `<!-- ${what}, from art.js in Word Game (branch ${WORD_BRANCH} at ${wHash}) -->`;
 const inner = svg => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-out('chip-logo.svg', A.logo().replace(/ width="\d+" height="\d+"/, '').replace('>', '>' + note('The logo, logo(); its lettering needs Russo One on the page')));
 // The picture, in the frame the comic one had (-40 -60 480 510): Gully on his bin at (0, 0, 400, 440), the moon behind his
 // head at (170, 120), as homeSky() draws it (its moon at 300, 372, r 96) scaled by K; its halo as homeAtmos() draws it, held
 // at its middle brightness; the night town behind the bin; the sign left of the bin, in Gully's own units, as on the home.
@@ -63,4 +63,27 @@ for (const [name, tint] of [['moon', '#f1edff'], ['sign', '#ffd6ec']]) {
 }
 // the colour tokens the page copies (index.html, the Chip Heist half): printed so a change in the game shows here
 console.log('ART.TOK', JSON.stringify(T));
+}
+
+// ---- Chip Heist's title, the neon sign (Rory, 3 Dec 2026: "art noir font for the title too"; board 15-3 A "Neon sign",
+// passed in the game as 15-9). title() as the game draws it, put inline in the page's <h2> (its lettering needs the page's
+// own Tilt Neon, which a picture file couldn't see), and Tilt Neon's font file and licence copied from the same commit.
+// The flicker is css in the game (atFlickT in css/game.css): the page carries the same keyframes, checked here.
+if (want('title')) {
+const wHash = git(WORD, ['rev-parse', '--short', WORD_BRANCH]).trim();
+const window = {};
+new Function('window', git(WORD, ['show', WORD_BRANCH + ':game/js/art.js']))(window);
+const svg = window.ART.title().replace(/ width="\d+" height="\d+"/, '')
+  .replace('>', `><!-- the title, title() from art.js in Word Game (branch ${WORD_BRANCH} at ${wHash}); Tilt Neon ships in fonts/ -->`);
+const page = path.join(ROOT, 'docs', 'index.html'), html = fs.readFileSync(page, 'utf8');
+const open = '<h2 class="logo" id="ch-name">', a = html.indexOf(open), b = html.indexOf('</h2>', a);
+if (a < 0 || b < 0) throw new Error("the title's <h2> not found in docs/index.html");
+fs.writeFileSync(page, html.slice(0, a + open.length) + svg.replace(/\n\s*/g, '') + html.slice(b));
+console.log('docs/index.html: the title', svg.length);
+for (const f of ['tilt-neon-latin-400-normal.woff2', 'TiltNeon-OFL.txt']) {
+  const bytes = cp.execFileSync('git', ['-C', WORD, 'show', `${WORD_BRANCH}:game/fonts/${f}`], { maxBuffer: 64 << 20 });
+  fs.writeFileSync(path.join(ROOT, 'docs', 'fonts', f), bytes); console.log('docs/fonts/' + f, bytes.length);
+}
+const css = git(WORD, ['show', WORD_BRANCH + ':game/css/game.css']), kf = (css.match(/@keyframes atFlickT \{.*\}/) || [])[0];
+console.log(kf && fs.readFileSync(page, 'utf8').includes(kf) ? "the flicker: the page has the game's keyframes" : 'THE FLICKER DIFFERS: copy into the page: ' + kf);
 }

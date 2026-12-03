@@ -4,7 +4,8 @@
 //   1. both Play buttons sit wholly on the first screen (above the fold)
 //   2. nothing runs off the side (no sideways scroll)
 //   3. the art keeps its own shape (never stretched) and stops at its drawn size on a big screen
-//   4. the page's fonts loaded (Russo One for the logo, Lexend for Chip Heist's words), and nothing was asked of any other site
+//   4. the page's fonts loaded (Tilt Neon for Chip Heist's neon title, Lexend for its words), and nothing was asked of any other site
+//   6. rain C falls in its two windows, clear of every word; the title's I flickers (the game's atFlickT)
 //   5. no errors and no blocked loads in the console
 // And once per browser at a laptop size: Tab reaches Scurries' Play, then Chip Heist's, then the footer's link, each with a
 // visible focus ring; Enter on each Play goes to its game's address; a mouse over each Play moves it.
@@ -59,7 +60,8 @@ for (const [bname, exe] of BROWSERS) {
       const words = [...document.querySelectorAll('.bar, .kick, .name, .logo, .line, .play, .foot')].map((e) => e.getBoundingClientRect());
       const wins = [...document.querySelectorAll('.rain-w')].map((e) => cut(e.getBoundingClientRect()));
       const rain = { clipped: getComputedStyle(pic).overflow === 'hidden', wins: wins.length, inside: wins.every((w) => w.right > w.left && w.bottom > w.top),
-        clear: wins.every((w) => words.every((t) => !hit(w, t))), falling: document.getAnimations().filter((a) => a.animationName === 'mmRain' && a.playState === 'running').length };
+        clear: wins.every((w) => words.every((t) => !hit(w, t))), falling: document.getAnimations().filter((a) => a.animationName === 'mmRain' && a.playState === 'running').length,
+        flicker: document.getAnimations().filter((a) => a.animationName === 'atFlickT' && a.playState === 'running' && a.effect.target.matches('.ch .logo .flickt')).length };
       const wraps = [...document.querySelectorAll('.line, .kick')].map((el) => {   // each line of words: one line, or no word left alone
         const t = el.firstChild, txt = t.textContent, re = /\S+/g, per = {}; let m;
         while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const y = Math.round(r.getClientRects()[0].top); per[y] = (per[y] || 0) + 1; }
@@ -76,38 +78,40 @@ for (const [bname, exe] of BROWSERS) {
     check(`${tag}: nothing off the side`, r.sw <= r.iw, `scrollWidth ${r.sw} > ${r.iw}`);
     check(`${tag}: rain C in two windows inside the clipped picture panel, falling`, r.rain.clipped && r.rain.wins === 2 && r.rain.inside && r.rain.falling === 2, JSON.stringify(r.rain));
     check(`${tag}: no rain over any words, the title or a Play button`, r.rain.clear, JSON.stringify(r.rain));
+    check(`${tag}: the neon title's I flickers (both its tubes)`, r.rain.flicker === 2, JSON.stringify(r.rain));
     check(`${tag}: each line of words fits, or wraps with no word left alone`, r.wraps.every((w) => w.ok), JSON.stringify(r.wraps.filter((w) => !w.ok)));
     check(`${tag}: each Play's words on one line`, r.lines.every((n) => n === 1), JSON.stringify(r.lines));
     check(`${tag}: Play buttons big enough to tap`, r.plays.every((p) => p.h >= 44), JSON.stringify(r.plays.map((p) => p.h)));
     check(`${tag}: art drawn, never stretched, never past its size`, r.imgs.every((i) => i.ok && Math.abs(i.w / i.h - i.nw / i.nh) < 0.01 && i.w <= CAPS[i.cls] + 0.5), JSON.stringify(r.imgs));
-    check(`${tag}: logo kept its shape`, Math.abs(r.logo.w / r.logo.h - 350 / 122) < 0.02 || Math.abs(r.logo.w / r.logo.h - LOGO_RATIO()) < 0.02, JSON.stringify(r.logo));
-    check(`${tag}: fonts loaded`, ['Russo One 400', 'Lexend 600', 'Lexend 700'].every((f) => r.fonts.includes(f)), r.fonts.join(', '));
+    check(`${tag}: the title kept its shape`, Math.abs(r.logo.w / r.logo.h - LOGO_RATIO()) < 0.02, JSON.stringify(r.logo));
+    check(`${tag}: fonts loaded`, ['Tilt Neon 400', 'Lexend 600', 'Lexend 700'].every((f) => r.fonts.includes(f)), r.fonts.join(', '));
     check(`${tag}: nothing asked of any other site`, outside.length === 0, outside.join(' '));
     check(`${tag}: no console errors`, errs.length === 0, errs.join(' | '));
     if (SHOTS.has(name)) await page.screenshot({ path: path.join(OUT, `${bname.toLowerCase()}-${name}.png`) });
     await ctx.close();
   }
 
-  // reduce motion, on a phone: nothing moves at all (no rain, no shine), and the rain stands still and faint
+  // reduce motion, on a phone: nothing moves at all (no rain, no shine, no flicker), and the rain stands still and faint
   {
     const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.setViewport({ width: 390, height: 664, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await page.goto(base, { waitUntil: 'networkidle0' });
     const m = await page.evaluate(() => ({ running: document.getAnimations().filter((a) => a.playState === 'running').length, rain: getComputedStyle(document.querySelector('.rain')).opacity }));
-    check(`${bname} reduce motion: nothing moves, the rain stands still at 60%`, m.running === 0 && m.rain === '0.6', JSON.stringify(m));
+    check(`${bname} reduce motion: nothing moves (no rain, shine or flicker), the rain stands still at 60%`, m.running === 0 && m.rain === '0.6', JSON.stringify(m));
     await ctx.close();
   }
-  // the rain's cost, on a laptop: three seconds of it falling cause no layout and no script (Chrome's own counters)
+  // the moving parts' cost, on a laptop: six seconds of rain, shine and the title's flicker (its first stutter comes 5 s in)
+  // cause no layout and no script (Chrome's own counters)
   {
     const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
     await page.setViewport({ width: 1366, height: 600, deviceScaleFactor: 1 });
     await page.goto(base, { waitUntil: 'networkidle0' }); await page.evaluate(() => document.fonts.ready); await new Promise((r) => setTimeout(r, 500));
     const cdp = await page.createCDPSession(); await cdp.send('Performance.enable');
     const get = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
-    const a = await get(); await new Promise((r) => setTimeout(r, 3000)); const b = await get();
+    const a = await get(); await new Promise((r) => setTimeout(r, 6000)); const b = await get();
     const d = { layouts: b.LayoutCount - a.LayoutCount, scriptMs: Math.round((b.ScriptDuration - a.ScriptDuration) * 1000) };
-    check(`${bname} the rain's cost: no layout and no script in 3 s of rain`, d.layouts === 0 && d.scriptMs === 0, JSON.stringify(d));
+    check(`${bname} the moving parts' cost: no layout and no script in 6 s of rain, shine and flicker`, d.layouts === 0 && d.scriptMs === 0, JSON.stringify(d));
     await ctx.close();
   }
 

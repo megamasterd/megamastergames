@@ -3,13 +3,15 @@
 // Run from this folder: node tools/build-mock.cjs
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), rd = p => fs.readFileSync(path.join(ROOT, p));
+// the comic logo and its font left the site with the neon title (3 Dec 2026): the mock takes them from the last commit that had them
+const was = p => require('child_process').execFileSync('git', ['-C', ROOT, 'show', 'eef3448:' + p]);
 const b64 = p => rd(p).toString('base64');
 const svgURI = s => `url("data:image/svg+xml;base64,${Buffer.from(s).toString('base64')}")`;
 const font = (fam, w, file) => `@font-face { font-family: '${fam}'; font-weight: ${w}; font-display: block; src: url(data:font/woff2;base64,${b64('docs/fonts/' + file)}) format('woff2'); }`;
 
 // the logo's lettering needs Russo One inside the SVG itself, since an SVG used as a picture can't see the page's fonts
-const russo = `<style>@font-face{font-family:'Russo One';src:url(data:font/woff2;base64,${b64('docs/fonts/russo-one-latin-400-normal.woff2')}) format('woff2');}</style>`;
-const logo = rd('docs/art/chip-logo.svg').toString().replace('<defs>', '<defs>' + russo);
+const russo = `<style>@font-face{font-family:'Russo One';src:url(data:font/woff2;base64,${was('docs/fonts/russo-one-latin-400-normal.woff2').toString('base64')}) format('woff2');}</style>`;
+const logo = was('docs/art/chip-logo.svg').toString().replace('<defs>', '<defs>' + russo);
 const roofs = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60"><path d="M0 60V34H22V26H28V34H58V22L74 10L90 22V34H112V24H118V18H124V24H130V34H168V28H200V20H206V28H214V34H240V16L262 4L284 16V34H300V26H306V34H340V24H346V30H372V22H378V34H400V60Z" fill="#16273a"/><g fill="#ffd24a" opacity=".75"><rect x="36" y="42" width="6" height="8"/><rect x="140" y="44" width="6" height="8"/><rect x="252" y="40" width="6" height="8"/><rect x="318" y="44" width="6" height="8"/><rect x="384" y="42" width="6" height="8"/></g></svg>`;
 
 const fonts = [font('Lexend', 600, 'lexend-latin-600-normal.woff2'), font('Lexend', 700, 'lexend-latin-700-normal.woff2')].join('\n')
