@@ -10,7 +10,7 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 
 ## Rules for the page
 
-- No tracking, no analytics, no cookies, no outside requests. Fonts ship in `docs/fonts/` (Lexend and Russo One, SIL Open Font Licence, the licence files beside them, copied from Chip Heist).
+- No tracking, no analytics, no cookies, no outside requests. Fonts ship in `docs/fonts/` (Lexend for Chip Heist's words and, on `neon-title`, Tilt Neon for its title, in place of Russo One; SIL Open Font Licence, the licence files beside them, copied from Chip Heist).
 - Nothing names or describes any child: no name, age, school, or learning need, on the page, in a commit message, or in this repo. Chip Heist is described only as a reading and spelling game.
 - Chip Heist stays unlisted by search engines through its own noindex tag; nothing here changes that.
 - The footer says what each game keeps, and links Scurries' privacy page.
@@ -44,14 +44,19 @@ Rory, 3 Dec 2026, with a screenshot of the front page's Chip Heist half: "rememb
 - **The checks** (both scripts, four browsers, 320 to 3440 wide; 886 pass): today's checks, plus the rain sits inside the panel and no rain box overlaps any words, the title or a Play button; with reduce motion nothing moves; in Chrome and Edge 3 s of rain cause no layout and run no script (`Performance.getMetrics`).
 - **Before a change to the half goes live:** build it on a branch, `node tools/build-preview.mjs "<title>"` and publish `mocks/preview.html` with `art/*` as a private preview Artifact, post a Pass question on the board with a phone picture and the link, and merge only after his Pass. Then push, check the live site, and remake `share.png`.
 
-## Next: the noir title (picked 3 Dec 2026, waits on the game)
+## The neon title (built 3 Dec 2026 on `neon-title`, waits on Rory's Pass, `mmg-3`)
 
-Rory, 3 Dec 2026, of the "GULLY'S CHIP HEIST" title: "art noir font for the title too". On board `15-3` (mocks https://claude.ai/artifact/4GLUt3UZHNQ3tsdcQWSaxD) he picked A, "Neon sign": Tilt Neon lettering as pink and teal tubes, the I in CHIP flickering, the flicker stopping for reduce motion. Until it ships, the half keeps today's lettering with the home's pink tube under it.
+Rory, 3 Dec 2026, of the "GULLY'S CHIP HEIST" title: "art noir font for the title too". On board `15-3` (mocks https://claude.ai/artifact/4GLUt3UZHNQ3tsdcQWSaxD) he picked A, "Neon sign": Tilt Neon lettering as pink and teal tubes, the I in CHIP flickering, the flicker stopping for reduce motion. The game shipped it with its shop-window home (15-9 "Pass"), live at 13:12 on 3 Dec, Word Game `weekly` 9fffce7 (the live art.js, font, licence and game.css match it byte for byte).
 
-- **Wait for the game.** The noir tab builds it as one function in `art.js` (`ART.title`; `NOIR_HOME.title` in the mocks). Lift it only once it is live on chipheist.megamastergames.co.uk, from the published art.js (named with its commit), the same way as Gully; never from the mock.
-- **The font:** Tilt Neon is SIL Open Font Licence, so it may ship. Copy the game's font file and its licence into `docs/fonts/`, list it in README.md and in the page's comment. Russo One leaves the page if nothing else uses it.
-- **The flicker:** CSS only, no script; stilled under `prefers-reduced-motion: reduce`. Add both to the checks (the title loads its font; nothing flickers with reduce motion; no layout or script per frame).
-- **Then** the usual way: a branch, a preview, board question `mmg-3` ("The neon title: does it pass?") with a phone picture, merge on his Pass.
+- **Built on `neon-title`** (dfbaf3e): `node tools/lift-art.cjs title` runs the game's `ART.title()` as it is and writes it inline into the page's `<h2>` (its lettering needs the page's own Tilt Neon, which a picture file couldn't see), and copies `tilt-neon-latin-400-normal.woff2` and `TiltNeon-OFL.txt` from the same commit into `docs/fonts/`. It also checks the page carries the game's flicker keyframes (`atFlickT`, from css/game.css), run on `.ch .flickt` only under `prefers-reduced-motion: no-preference`. The sign is sized as tall as the comic logo was, so nothing else on the page moves. `chip-hero.svg` and the rain stay as passed (93a380e): only the title was lifted.
+- **Gone from the site:** Russo One (font and licence) and `art/chip-logo.svg`; `tools/build-mock.cjs` takes them from eef3448 for the old mock.
+- **Checks:** 958 pass in Chrome, Edge, Firefox and WebKit, 320 to 3440 wide. New: Tilt Neon loads, the title keeps its shape, the I flickers (both tubes), nothing flickers with reduce motion, and 6 s of rain, shine and flicker (the first stutter comes 5 s in) cause no layout and no script. `node tools/same-scurries.mjs main`: the Scurries half the same at 8 sizes.
+- **Preview:** https://claude.ai/artifact/G5RTG1e77v39U6mCKjNRB8 (the same preview link as mmg-2, now version 2; publishing `mocks/preview.html` again updates it). Board `mmg-3`, "The neon title on the front page: pass?", with a phone crop.
+- **On Pass:** merge `neon-title` into `main` (a fast-forward), push, check live as before (every served file against the commit, both Play buttons), and `node tools/make-images.mjs` if the look changed since (share.png is already remade on the branch).
+
+## Known, not yet fixed
+
+- **SCURRIES runs past its half on a tall iPad** (820 x 1100, portrait), live since the build: `.name` is sized by the screen's height (`clamp(52px, 8.5vh, 104px)`), so on a narrow, tall screen the word is wider than its half and the half clips it. The checks miss it (the half's `overflow: hidden` keeps the page from scrolling sideways). Fixing it changes the Scurries half, so it is its own small change with its own Pass, never folded into a Chip Heist change.
 
 ## Working with Rory
 
