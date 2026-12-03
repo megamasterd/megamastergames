@@ -10,7 +10,7 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 
 ## Rules for the page
 
-- No tracking, no analytics, no cookies, no outside requests. Fonts ship in `docs/fonts/` (Lexend for Chip Heist's words and, on `neon-title`, Tilt Neon for its title, in place of Russo One; SIL Open Font Licence, the licence files beside them, copied from Chip Heist).
+- No tracking, no analytics, no cookies, no outside requests. Fonts ship in `docs/fonts/` (Lexend for Chip Heist's words and Tilt Neon for its neon title; SIL Open Font Licence, the licence files beside them, copied from Chip Heist). Scurries' half uses the system's rounded face.
 - Nothing names or describes any child: no name, age, school, or learning need, on the page, in a commit message, or in this repo. Chip Heist is described only as a reading and spelling game.
 - Chip Heist stays unlisted by search engines through its own noindex tag; nothing here changes that.
 - The footer says what each game keeps, and links Scurries' privacy page.
@@ -39,30 +39,21 @@ Rory, 3 Dec 2026, with a screenshot of the front page's Chip Heist half: "rememb
 
 - **The Scurries half stays as it is.** `node tools/same-scurries.mjs [base-ref]` proves it after any change to the Chip half: every element's style and box the same, pixels the same except the letter edges of its words (Chrome draws text slightly differently once the old Chip half's halftone layer is gone, on phone screens).
 - **The art** is lifted, never redrawn: `node tools/lift-art.cjs chip` runs the published `art.js` with `ART.withLook('noir', ...)` and draws Gully re-lit on his bin under the moon, the night town and the home's neon sign as `docs/art/chip-hero.svg`, with the commit named in it, plus the rain tiles `docs/art/rain-moon.svg` and `rain-sign.svg` from atmos.js's `tile()`. It prints `ART.TOK`; the half's colours (`--night`, `--pink`) are copied from it. Lift from what is live in the game, never from a mock.
-- **A picture panel:** the art and the rain sit in an inked panel. Every word and the Play button sit outside it, on flat night blue (the brief's reading rule: words never on rain, glow, gradient or hatching). Pink and teal are light in the art only, never a text colour; the pink tube under the title is light, not words.
+- **A picture panel:** the art and the rain sit in an inked panel. Every word and the Play button sit outside it, on flat night blue (the brief's reading rule: words never on rain, glow, gradient or hatching). Pink and teal are light in the art only, never a text colour; the one exception is the neon title, which is the game's own drawing, lifted as it is.
 - **Rain C:** CSS only, no script (the page has none). Two soft windows, the moon's halo and the sign, clipped to the panel; it moves by `transform` alone. `prefers-reduced-motion: reduce` stills it at 60%, like the game.
 - **The checks** (both scripts, four browsers, 320 to 3440 wide; 886 pass): today's checks, plus the rain sits inside the panel and no rain box overlaps any words, the title or a Play button; with reduce motion nothing moves; in Chrome and Edge 3 s of rain cause no layout and run no script (`Performance.getMetrics`).
 - **Before a change to the half goes live:** build it on a branch, `node tools/build-preview.mjs "<title>"` and publish `mocks/preview.html` with `art/*` as a private preview Artifact, post a Pass question on the board with a phone picture and the link, and merge only after his Pass. Then push, check the live site, and remake `share.png`.
 
-## The neon title (built 3 Dec 2026 on `neon-title`, waits on Rory's Pass, `mmg-3`)
+## The neon title (live since 3 Dec 2026)
 
 Rory, 3 Dec 2026, of the "GULLY'S CHIP HEIST" title: "art noir font for the title too". On board `15-3` (mocks https://claude.ai/artifact/4GLUt3UZHNQ3tsdcQWSaxD) he picked A, "Neon sign": Tilt Neon lettering as pink and teal tubes, the I in CHIP flickering, the flicker stopping for reduce motion. The game shipped it with its shop-window home (15-9 "Pass"), live at 13:12 on 3 Dec, Word Game `weekly` 9fffce7 (the live art.js, font, licence and game.css match it byte for byte).
 
 - **Built on `neon-title`** (dfbaf3e): `node tools/lift-art.cjs title` runs the game's `ART.title()` as it is and writes it inline into the page's `<h2>` (its lettering needs the page's own Tilt Neon, which a picture file couldn't see), and copies `tilt-neon-latin-400-normal.woff2` and `TiltNeon-OFL.txt` from the same commit into `docs/fonts/`. It also checks the page carries the game's flicker keyframes (`atFlickT`, from css/game.css), run on `.ch .flickt` only under `prefers-reduced-motion: no-preference`. The sign is sized as tall as the comic logo was, so nothing else on the page moves. `chip-hero.svg` and the rain stay as passed (93a380e): only the title was lifted.
 - **Gone from the site:** Russo One (font and licence) and `art/chip-logo.svg`; `tools/build-mock.cjs` takes them from eef3448 for the old mock.
 - **Checks:** 958 pass in Chrome, Edge, Firefox and WebKit, 320 to 3440 wide. New: Tilt Neon loads, the title keeps its shape, the I flickers (both tubes), nothing flickers with reduce motion, and 6 s of rain, shine and flicker (the first stutter comes 5 s in) cause no layout and no script. `node tools/same-scurries.mjs main`: the Scurries half the same at 8 sizes.
-- **Preview:** https://claude.ai/artifact/G5RTG1e77v39U6mCKjNRB8 (the same preview link as mmg-2, now version 2; publishing `mocks/preview.html` again updates it). Board `mmg-3`, "The neon title on the front page: pass?", with a phone crop.
-- **On Pass:** merge `neon-title` into `main` (a fast-forward), push, check live as before (every served file against the commit, both Play buttons), and `node tools/make-images.mjs` if the look changed since (share.png is already remade on the branch).
+- **Preview:** https://claude.ai/artifact/G5RTG1e77v39U6mCKjNRB8 (the same preview link as mmg-2, now version 2; publishing `mocks/preview.html` again updates it). Board `mmg-3`, "The neon title on the front page: pass?", with a phone crop: Rory passed it ("Pass", 14:19 on 3 Dec), and it went live in one push with the SCURRIES fit (below).
 
-## Known, not yet fixed
-
-- **SCURRIES runs past its half on a tall iPad** (820 x 1100, portrait), live since the build: `.name` is sized by the screen's height (`clamp(52px, 8.5vh, 104px)`), so on a narrow, tall screen the word is wider than its half and the half clips it. The checks miss it (the half's `overflow: hidden` keeps the page from scrolling sideways). Fixing it changes the Scurries half, so it is its own small change with its own Pass, never folded into a Chip Heist change.
-
-## Working with Rory
-
-- He rules from tappable mocks on his phone. Give a recommendation, not a survey. Keep messages short and plain, and end each with a bold "Waiting on you:" list, or "Nothing waiting on you."
-
-## SCURRIES on an upright iPad (built 3 Dec 2026 on `scurries-fit`, waits on Rory's Pass, `mmg-4`)
+## SCURRIES on an upright iPad (live since 3 Dec 2026)
 
 Found while building the neon title: on the live page, SCURRIES was wider than its half on any upright iPad or tall window just over 700 wide (744 x 1133, 820 x 1100, 1024 x 1366, 700 x 1000), and the half cut both ends off. Its size followed only the screen's height. The coordinator asked for the fix as its own small change, on its own branch, with a check that fails when any title runs past its half.
 
@@ -70,4 +61,8 @@ Found while building the neon title: on the live page, SCURRIES was wider than i
 - **What changes:** at the 4 upright sizes only the word's size changes (93.5 to 54.6 px at 820 x 1100), and the rest of the column moves up or down to stay centred; no other style changes. At the other 17 sizes the Scurries half is identical in styles, boxes and pixels.
 - **The check** (both scripts): every title, line and Play button sits inside its own half with 4 px to spare, at three more upright sizes (iPad mini, iPad Pro, a 700 x 1000 window). It failed at all four upright sizes in all four browsers before the fix. 1114 checks pass with it.
 - **Board:** `mmg-4`, "SCURRIES fits on an upright iPad: pass?", with a live-now and with-the-fix picture at 820 x 1100 and a preview to open on the iPad (https://claude.ai/artifact/QaKCRGP9HJAVK1qWmoHW77).
-- **On Pass:** merge `scurries-fit` into `main`, push, check live. If `neon-title` has merged first, rebase onto it and rerun the checks (both touch the checks and this file); then `tools/same-scurries.mjs` compares against the new main. Drop the "Known, not yet fixed" note `neon-title` carries.
+- **Passed and merged:** Rory passed it ("Pass", 14:19 on 3 Dec). `neon-title` went into `main` first (a fast-forward), then `scurries-fit` merged on top with no conflicts (7c51a83); one push took both live.
+
+## Working with Rory
+
+- He rules from tappable mocks on his phone. Give a recommendation, not a survey. Keep messages short and plain, and end each with a bold "Waiting on you:" list, or "Nothing waiting on you."
