@@ -33,6 +33,18 @@ The `CLAUDE.md` in the parent folder belongs to Kennit (the flooring app) and do
 - Questions to Rory go on Chip Heist's question board (https://claude.ai/artifact/AGY5GrwyYXrLaGTCZRTCP8), ids `mmg-1`, `mmg-2`..., under the rules in `../Word Game/briefs/QUESTIONS.md`. The coordinator relays his answers; never write `answers`. The board takes no picture uploads yet (no assets capability), so a question carries a link.
 - `node tools/make-images.mjs` remakes `docs/share.png` and `docs/apple-touch-icon.png` after a change to the look.
 
+## Next: the noir Chip Heist half (planned 3 Dec 2026, waits on `home-noir`)
+
+Rory, 3 Dec 2026, with a screenshot of the front page's Chip Heist half: "remember the noir for the front page". He ruled a noir look for the whole of Chip Heist (brief 15, `../Word Game/briefs/pending/noir-art-study.md`; study page https://claude.ai/artifact/AafUzQj9uFmkU4XCyvT9pd), with rain C, "caught in the light", on the home and menus. The game's home is being built that way on `home-noir`, from one colour set, `ART.LOOK`. Build this ONLY once `home-noir` is live on chipheist.megamastergames.co.uk, lifting from what shipped, never from a mock.
+
+- **The Scurries half stays byte for byte.** A check compares its pixels before and after.
+- **The art:** `tools/lift-art.cjs chip` gets a noir path. It runs the published `art.js` with `ART.LOOK` set to noir and draws Gully re-lit on his bin, under the home's own light (its sign or lamp, whatever `home-noir` draws), as `docs/art/chip-hero.svg`, with the commit named in it. The Russo One logo, the line and the yellow Play button (with the shine Rory passed, mmg-1) stay.
+- **A picture panel:** the art sits in its own inked panel holding the sky (night blue, the dusk band, hatching instead of dots, a few stars) and the rain. Every word and the Play button sit outside it, on flat night blue: the brief's reading rule (words never on rain, glow, gradient or hatching).
+- **The colours:** `ART.LOOK`'s tokens (night `#0c1124`, dusk `#2b2160`, pink `#ff3d9a`, teal `#2fe3d3`, sodium, shade) become CSS custom properties on the Chip half, copied from the shipped `ART.LOOK`; the lift script prints any that differ. Pink and teal are light in the art only, never a text colour.
+- **Rain C:** CSS only, no script (the page has none). Streak tiles and light masks are SVG files in `docs/art/rain/` (the policy allows only this site's own pictures). It moves by `transform` alone and is clipped to the panel, as strong as the light: the cone under the sign or lamp, a faint hint elsewhere. On phones (under 700 wide) only the lit layers, no full-panel layer. `prefers-reduced-motion: reduce` stills it at 60%, like the game.
+- **The checks, added to both scripts:** rain sits inside the panel, and no rain box overlaps any words or the Play button; with reduce motion, no rain animation runs; Chrome's `Performance.getMetrics` shows no layout or script per frame; the Scurries half's pixels are unchanged. Plus all of today's checks, four browsers, 320 to 3440 wide.
+- **Before it goes live:** build on a branch (`noir-half`), publish a private preview Artifact of the built page (it serves its own files, so the rain moves), and post `mmg-2`, "The noir Chip Heist half: does it pass?" (Pass / Not a pass), with a phone screenshot and the preview link. Merge and push to `main` only after his Pass, then check both addresses live and remake `share.png`.
+
 ## Working with Rory
 
 - He rules from tappable mocks on his phone. Give a recommendation, not a survey. Keep messages short and plain, and end each with a bold "Waiting on you:" list, or "Nothing waiting on you."
