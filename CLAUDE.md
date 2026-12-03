@@ -56,3 +56,13 @@ Rory, 3 Dec 2026, of the "GULLY'S CHIP HEIST" title: "art noir font for the titl
 ## Working with Rory
 
 - He rules from tappable mocks on his phone. Give a recommendation, not a survey. Keep messages short and plain, and end each with a bold "Waiting on you:" list, or "Nothing waiting on you."
+
+## SCURRIES on an upright iPad (built 3 Dec 2026 on `scurries-fit`, waits on Rory's Pass, `mmg-4`)
+
+Found while building the neon title: on the live page, SCURRIES was wider than its half on any upright iPad or tall window just over 700 wide (744 x 1133, 820 x 1100, 1024 x 1366, 700 x 1000), and the half cut both ends off. Its size followed only the screen's height. The coordinator asked for the fix as its own small change, on its own branch, with a check that fails when any title runs past its half.
+
+- **The fix** (24f0183, one rule in the wide-screen block): `.name`'s size is the smaller of the height-based size and the half's width less its padding, divided by 5.9. The word is 4.86 times its size in Segoe UI (the same in all four engines here); 5.9 leaves room for Apple's wider rounded letters, which can't be measured on this PC (Rory checks on his iPad). If the `.half` padding changes, this rule follows it.
+- **What changes:** at the 4 upright sizes only the word's size changes (93.5 to 54.6 px at 820 x 1100), and the rest of the column moves up or down to stay centred; no other style changes. At the other 17 sizes the Scurries half is identical in styles, boxes and pixels.
+- **The check** (both scripts): every title, line and Play button sits inside its own half with 4 px to spare, at three more upright sizes (iPad mini, iPad Pro, a 700 x 1000 window). It failed at all four upright sizes in all four browsers before the fix. 1114 checks pass with it.
+- **Board:** `mmg-4`, "SCURRIES fits on an upright iPad: pass?", with a live-now and with-the-fix picture at 820 x 1100 and a preview to open on the iPad (https://claude.ai/artifact/QaKCRGP9HJAVK1qWmoHW77).
+- **On Pass:** merge `scurries-fit` into `main`, push, check live. If `neon-title` has merged first, rebase onto it and rerun the checks (both touch the checks and this file); then `tools/same-scurries.mjs` compares against the new main. Drop the "Known, not yet fixed" note `neon-title` carries.
