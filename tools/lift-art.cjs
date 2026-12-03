@@ -27,22 +27,40 @@ out('scurries-gull.svg', gullSVG(look, true)
 
 }
 
-// ---- Chip Heist: run art.js with a stand-in window
+// ---- Chip Heist, in the noir look (Rory, 3 Dec 2026: "remember the noir for the front page"; brief 15, ruled for the
+// whole game). Runs the game's own art.js and atmos.js from the branch below, the same code chipheist.megamastergames.co.uk
+// serves, with a stand-in window: Gully re-lit, the night sky and town, our neon sign, all through ART.withLook('noir').
 if (want('chip')) {
 const wHash = git(WORD, ['rev-parse', '--short', WORD_BRANCH]).trim();
 const window = {};
 new Function('window', git(WORD, ['show', WORD_BRANCH + ':game/js/art.js']))(window);
-const A = window.ART, note = what => `<!-- ${what}, from art.js in Word Game (branch ${WORD_BRANCH} at ${wHash}) -->`;
-const gully = A.gully(400).replace(/ width="\d+" height="\d+"/, '');
+const A = window.ART, T = A.TOK, noir = (fn) => A.withLook('noir', fn);
+const note = what => `<!-- ${what}, from art.js in Word Game (branch ${WORD_BRANCH} at ${wHash}) -->`;
+const inner = svg => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 out('chip-logo.svg', A.logo().replace(/ width="\d+" height="\d+"/, '').replace('>', '>' + note('The logo, logo(); its lettering needs Russo One on the page')));
-// Gully in front of the home screen's moon and its rays (the moon from homeSky(), the same colours and ink)
-const OUT = A.OUT, rays = (() => { const r = A.rng(9); let s = ''; for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, w = .05 + r() * .06, L = 330 * (.7 + r() * .3); s += `<path d="M0 0L${(Math.cos(t - w) * L).toFixed(0)} ${(Math.sin(t - w) * L).toFixed(0)}L${(Math.cos(t + w) * L).toFixed(0)} ${(Math.sin(t + w) * L).toFixed(0)}Z"/>`; } return s; })();
-const inner = gully.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-out('chip-hero.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -60 480 510" aria-hidden="true">${note('Gully on his bin before the moon: gully() and the moon of homeSky()')}
-<defs><radialGradient id="mm-moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fff4d0"/><stop offset="1" stop-color="#e8cf8f"/></radialGradient></defs>
-<g transform="translate(170 120)" fill="#ffb36b" opacity=".09">${rays}</g>
-<circle cx="170" cy="120" r="132" fill="url(#mm-moon)" stroke="${OUT}" stroke-width="6"/>
-<path d="M225 1A132 132 0 0 1 198 250A146 146 0 0 0 225 1Z" fill="#c9ae6e"/>
-<circle cx="118" cy="62" r="18" fill="#d9c288"/><circle cx="196" cy="176" r="12" fill="#d9c288"/><circle cx="96" cy="148" r="10" fill="#d9c288"/>
-<svg x="0" y="0" width="400" height="440" viewBox="0 0 400 440">${inner}</svg></svg>`);
+// The picture, in the frame the comic one had (-40 -60 480 510): Gully on his bin at (0, 0, 400, 440), the moon behind his
+// head at (170, 120), as homeSky() draws it (its moon at 300, 372, r 96) scaled by K; its halo as homeAtmos() draws it, held
+// at its middle brightness; the night town behind the bin; the sign left of the bin, in Gully's own units, as on the home.
+const K = 132 / 96, gully = noir(() => A.gully(400)), sky = noir(() => A.homeSky()), city = noir(() => A.nightCity()), props = noir(() => A.homeAtmos()).props;
+out('chip-hero.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -60 480 510" aria-hidden="true">${note('Gully on his bin under the moon, in the noir look: gully(), homeSky(), nightCity() and homeAtmos().props through withLook(\'noir\')')}
+<defs><radialGradient id="mm-halo"><stop offset=".6" stop-color="#ffe9b0" stop-opacity="0"/><stop offset=".66" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient></defs>
+<rect x="-40" y="-60" width="480" height="510" fill="${T.night}"/>
+<g transform="translate(${(170 - 300 * K).toFixed(2)} ${(120 - 372 * K).toFixed(2)}) scale(${K.toFixed(4)})">${inner(sky)}</g>
+<circle cx="170" cy="120" r="${(150 * K).toFixed(1)}" fill="url(#mm-halo)" opacity=".6"/>
+<g transform="translate(-40 ${(430 - 236 * .45).toFixed(1)}) scale(.45)">${inner(city)}</g>
+${inner(props)}
+<svg x="0" y="0" width="400" height="440" viewBox="0 0 400 440">${inner(gully)}</svg></svg>`);
+
+// Rain C's streaks: tile() from atmos.js (cut out and run on its own), as the home's lit tiles (lit(c) there), one file a
+// tint: the moon's light and the sign's. The page slides them; the files never change.
+const atmos = git(WORD, ['show', WORD_BRANCH + ':game/js/atmos.js']);
+const t0 = atmos.indexOf('  function rng(seed)'), t1 = atmos.indexOf('  const layer =');
+if (t0 < 0 || t1 < 0) throw new Error('tile() not found in atmos.js');
+const tile = new Function(atmos.slice(t0, t1) + '\nreturn tile;')();
+for (const [name, tint] of [['moon', '#f1edff'], ['sign', '#ffd6ec']]) {
+  const t = tile(150, 320, 18, 30, 2.2, tint, 1, 13), m = t.img.match(/^url\('data:image\/svg\+xml,(.*)'\)$/);
+  out(`rain-${name}.svg`, decodeURIComponent(m[1]).replace('>', `><!-- Rain C's streaks (${tint}), tile() from atmos.js in Word Game (branch ${WORD_BRANCH} at ${wHash}) -->`));
+}
+// the colour tokens the page copies (index.html, the Chip Heist half): printed so a change in the game shows here
+console.log('ART.TOK', JSON.stringify(T));
 }
